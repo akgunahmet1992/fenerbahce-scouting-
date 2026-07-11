@@ -1,0 +1,20 @@
+# fetch_real_world.py için kaynak listesi.
+#
+# Her kaynak ya bir `url` (canlı çekilir, cache'lenir) ya da bir `local_file`
+# (tarayıcıda Ctrl+S ile kaydedilmiş HTML) belirtir. FBref/Transfermarkt gibi
+# siteler bot trafiğini engelleyebilir (403 dönebilir) — böyle durumda sayfayı
+# tarayıcında aç, "Farklı Kaydet" ile HTML olarak kaydet, `local_file` alanına
+# yolunu yaz.
+
+sources:
+  - source: fbref
+    kind: standard_stats
+    season: "2025-2026"
+    url: https://fbref.com/en/comps/26/stats/Super-Lig-Stats
+    # local_file: cache/manual/super_lig_standard_stats.html
+
+  - source: transfermarkt
+    kind: squad_market_value
+    season: "2025-2026"
+    url: https://www.transfermarkt.com/fenerbahce-istanbul/kader/verein/36
+    # local_file: cache/manual/fenerbahce_kader.html

@@ -1,0 +1,13 @@
+sqlalchemy>=2.0
+pymysql>=1.1
+pandas>=2.2
+python-dotenv>=1.0
+rapidfuzz>=3.9
+beautifulsoup4>=4.12
+lxml>=5.2
+openpyxl>=3.1
+requests>=2.32
+PyYAML>=6.0
+playwright>=1.44      # Sofascore scraper (Cloudflare'i gerçek tarayıcıyla geçer)
+soccerdata>=1.8       # Understat xG/xA zenginleştirme (top-5 lig)
+matplotlib>=3.8       # scouting/radar.py — percentile/pizza radar PNG

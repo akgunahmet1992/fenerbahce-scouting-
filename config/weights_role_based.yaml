@@ -1,0 +1,133 @@
+# Model 2 - Role-Specific: FM topluluğunda bilinen belirli rol/duty attribute
+# ağırlık matrisleri. Her rol bir veya daha fazla mevki koduna bağlanır; bir
+# oyuncu, uygun olduğu her role için ayrı ayrı puanlanır ve en yüksek puan
+# aldığı rol "en iyi uyduğu rol" olarak raporlanır.
+#
+# Bu başlangıç seti temsili bir alt kümedir — dilersen buraya yeni rol/duty
+# ekleyebilirsin, kod tarafında değişiklik gerekmez.
+
+roles:
+  - name: "Sweeper Keeper (Defend)"
+    positions: [GK]
+    key_attributes:
+      reflexes: 3
+      handling: 3
+      one_on_ones: 2
+      command_of_area: 2
+      kicking: 2
+      passing: 2
+      composure: 2
+      agility: 2
+
+  - name: "Ball-Playing Defender (Defend)"
+    positions: [DC]
+    key_attributes:
+      passing: 3
+      composure: 3
+      decisions: 2
+      marking: 2
+      tackling: 2
+      anticipation: 2
+      positioning: 2
+      vision: 1
+
+  - name: "Wing-Back (Attack)"
+    positions: [DR, DL, WBR, WBL]
+    key_attributes:
+      crossing: 3
+      dribbling: 2
+      pace: 3
+      acceleration: 2
+      stamina: 3
+      work_rate: 2
+      flair: 1
+      off_the_ball: 1
+
+  - name: "Inverted Wing-Back (Attack)"
+    positions: [DR, DL, WBR, WBL]
+    key_attributes:
+      passing: 3
+      vision: 2
+      technique: 2
+      dribbling: 2
+      decisions: 2
+      stamina: 2
+      work_rate: 2
+
+  - name: "Ball-Winning Midfielder"
+    positions: [DM, MC]
+    key_attributes:
+      tackling: 3
+      aggression: 2
+      work_rate: 3
+      stamina: 2
+      anticipation: 2
+      positioning: 2
+      teamwork: 1
+
+  - name: "Deep-Lying Playmaker (Support)"
+    positions: [DM, MC]
+    key_attributes:
+      passing: 3
+      vision: 3
+      technique: 2
+      decisions: 2
+      composure: 2
+      first_touch: 2
+
+  - name: "Advanced Playmaker (Attack)"
+    positions: [AMC, MC]
+    key_attributes:
+      passing: 3
+      vision: 4
+      technique: 3
+      decisions: 2
+      flair: 2
+      first_touch: 2
+      off_the_ball: 1
+
+  - name: "Inside Forward (Attack)"
+    positions: [AMR, AML, MR, ML]
+    key_attributes:
+      dribbling: 3
+      finishing: 2
+      off_the_ball: 2
+      pace: 3
+      acceleration: 2
+      flair: 2
+      technique: 2
+
+  - name: "Poacher"
+    positions: [STC]
+    key_attributes:
+      finishing: 4
+      off_the_ball: 4
+      composure: 3
+      anticipation: 2
+      pace: 2
+      first_touch: 1
+
+  - name: "Target Forward (Support)"
+    positions: [STC]
+    key_attributes:
+      heading: 3
+      strength: 3
+      first_touch: 2
+      teamwork: 2
+      bravery: 2
+      jumping_reach: 2
+
+# Yaşa göre potansiyel/gelişim ağırlığı: genç + yüksek potansiyelli oyuncular
+# ile "şimdi hazır" oyuncular arasında dengeleme.
+age_adjustment:
+  under_21_potential_weight: 0.6   # 21 altı: current_ability + potential_ability karışımının PA ağırlığı
+  21_to_24_potential_weight: 0.4
+  25_to_29_potential_weight: 0.15
+  over_29_potential_weight: 0.0
+
+# Nihai skor = attribute_fit (role'e özgü attribute uygunluğu, grup içi
+# yüzdelik) ile ability_blend'in (CA/PA karışımı, grup içi yüzdelik) ağırlıklı
+# ortalaması.
+combination_weights:
+  attribute_fit: 0.6
+  ability_blend: 0.4

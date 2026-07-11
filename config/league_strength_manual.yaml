@@ -1,0 +1,33 @@
+# MANUEL yedek lig gücü katsayıları (0-1 bandı, Premier League=1.00 referans).
+# SADECE etl/league_strength.py'nin ClubElo eşleştirmesi bir lig için yetersiz
+# kapsamda kaldığında (--min-coverage altı) kullanılır. Kaba/sezgisel
+# tahminlerdir (genel bilinirlik + UEFA katsayı sıralamasına yakın), kesin
+# değildir — ClubElo hesaplanabildiğinde otomatik olarak GÖRMEZDEN GELİNİR.
+# Anahtar: tournament_id (config/sofascore_leagues.yaml ile aynı id'ler).
+leagues:
+  17:   # Premier League (İngiltere)
+    coefficient: 1.00
+  8:    # LaLiga (İspanya)
+    coefficient: 0.93
+  23:   # Serie A (İtalya)
+    coefficient: 0.88
+  35:   # Bundesliga (Almanya)
+    coefficient: 0.87
+  34:   # Ligue 1 (Fransa)
+    coefficient: 0.82
+  238:  # Liga Portugal (Portekiz)
+    coefficient: 0.72
+  37:   # Eredivisie (Hollanda)
+    coefficient: 0.68
+  52:   # Süper Lig (Türkiye)
+    coefficient: 0.62
+  38:   # Pro League (Belçika)
+    coefficient: 0.60
+  325:  # Série A (Brezilya)
+    coefficient: 0.58
+  155:  # Liga Profesional (Arjantin)
+    coefficient: 0.50
+  18:   # Championship (İngiltere 2. lig)
+    coefficient: 0.55
+  36:   # Premiership (İskoçya)
+    coefficient: 0.45

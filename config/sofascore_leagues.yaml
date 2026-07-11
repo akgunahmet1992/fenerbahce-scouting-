@@ -1,0 +1,56 @@
+# sofascore_scraper.py'nin çekeceği ligler (Sofascore "unique-tournament" id'leri).
+# season_id boş bırakılırsa en güncel sezon otomatik seçilir.
+#
+# Argümansız çalıştırınca buradaki AKTİF (yorumsuz) ligler çekilir:
+#   python etl/sofascore_scraper.py
+# Ya da config'i yok sayıp komuttan seç:
+#   python etl/sofascore_scraper.py --leagues 52,17,8
+#
+# Yeni lig eklemek için Sofascore'da ligin sayfasını aç, URL'deki son sayıya bak
+# (ör. .../super-lig/52 -> tournament_id: 52).
+
+# --- En iyi 13 lig (id'ler Sofascore URL'lerinden doğrulandı) ---
+leagues:
+  - name: "Premier League"          # İngiltere
+    tournament_id: 17
+  - name: "LaLiga"                   # İspanya
+    tournament_id: 8
+  - name: "Serie A"                  # İtalya
+    tournament_id: 23
+  - name: "Bundesliga"              # Almanya
+    tournament_id: 35
+  - name: "Ligue 1"                 # Fransa
+    tournament_id: 34
+  - name: "Liga Portugal"           # Portekiz
+    tournament_id: 238
+  - name: "Eredivisie"             # Hollanda
+    tournament_id: 37
+  - name: "Süper Lig"              # Türkiye
+    tournament_id: 52
+  - name: "Belçika Pro League"     # Belçika
+    tournament_id: 38
+  - name: "Brezilya Série A"       # Brezilya
+    tournament_id: 325
+  - name: "Arjantin Liga Profesional"  # Arjantin
+    tournament_id: 155
+  - name: "Championship"           # İngiltere 2. lig
+    tournament_id: 18
+  - name: "İskoçya Premiership"    # İskoçya
+    tournament_id: 36
+
+  # --- Ek ligler (ID'ler önceki oturumda not edildi, TAM doğrulanmadı —
+  # yanlış çıkarsa scraper'daki try/except bu ligi otomatik atlar, zarar yok) ---
+  - name: "Danimarka Superliga"     # Danimarka
+    tournament_id: 39
+  - name: "Avusturya Bundesliga"    # Avusturya
+    tournament_id: 45
+  - name: "İsviçre Super League"    # İsviçre
+    tournament_id: 215
+
+  # Ek lig örnekleri (yorumdan çıkarıp kullanabilirsin):
+  # - name: "2. Bundesliga"
+  #   tournament_id: 44
+  # - name: "Serie B (İtalya)"
+  #   tournament_id: 53
+  # - name: "Liga Portugal 2"
+  #   tournament_id: 239

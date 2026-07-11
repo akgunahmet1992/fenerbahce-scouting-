@@ -1,0 +1,33 @@
+# Model 3 - Value-for-Money: Model 2'nin rol skorunu gerçek dünya verisiyle
+# doğrulayıp maaş/piyasa değerine bölerek bütçe-verimliliği sıralaması üretir.
+
+# Model 2'den gelen (0-100 normalize edilmiş) rol skoruna, eşleşen gerçek
+# dünya performansı (gol+asist+xG+xA, 0-100 normalize) ne kadar ağırlıkla
+# katkı yapsın.
+real_world_bonus_weight: 0.20
+
+# Efficiency = final_score / (wage_eur ^ wage_efficiency_weight) ve
+# final_score / (transfer_value_eur ^ value_efficiency_weight) bileşenlerinin
+# ortalaması. 1.0 = tam orantılı ceza, 0.5 = karekök (ılımlı ceza).
+wage_efficiency_weight: 0.5
+value_efficiency_weight: 0.5
+
+# wage/transfer_value bilinmiyorsa (Not for Sale, veri yok) hangi yüzdelik
+# dilime sabitlenir (çok ucuzmuş gibi haksız avantaj vermemek için orta
+# seviyeye sabitlenir).
+missing_financial_percentile: 50
+
+# Oyuncunun gerçek dünya eşleşmesi yoksa (regen ya da eşleşmemiş) gerçek
+# performans bonusu için sabitlenen nötr yüzdelik dilim.
+missing_real_world_percentile: 50
+
+# Gerçek dünya per-90 katkı metriği için minimum dakika eşiği (küçük örneklem
+# gürültüsünü azaltmak için).
+real_world_min_minutes: 450
+
+# Yaş bandına göre çarpan (genç + ucuz oyuncuları hafif öne çıkarır).
+age_multiplier:
+  under_21: 1.15
+  21_to_25: 1.05
+  26_to_29: 1.0
+  over_29: 0.85
