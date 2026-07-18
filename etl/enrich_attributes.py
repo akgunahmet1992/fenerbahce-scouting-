@@ -24,6 +24,7 @@ Kullanım:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +34,7 @@ from sqlalchemy import text
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from db import get_engine  # noqa: E402
-from etl.sofascore_scraper import _launch, fetch_json, refresh_clearance  # noqa: E402
+from etl.sofascore_scraper import _FETCH_JS, _launch, refresh_clearance  # noqa: E402
 
 # JSON anahtarı -> players kolonu. Mevcut olan anahtarlar yazılır (mevkiye göre
 # farklı set gelir); tactical hem saha hem kaleci setinde vardır.
@@ -65,6 +66,55 @@ def select_player_ids(engine, min_minutes: int, leagues: list[int] | None, limit
     )
     with engine.connect() as conn:
         return [r[0] for r in conn.execute(text(sql), params)]
+
+
+def fetch_attribute_json(page, pid: int, delay: float, retries: int = 3):
+    """Attribute-overview'a özel fetch: 404 KALICI kabul edilir (bu oyuncu için
+    Sofascore'un attribute hesaplamadığı anlamına gelir — bkz. proje geçmişindeki
+    335-oyuncu vakası) → retry YAPILMAZ, hemen sonuç dönülür. Diğer durumlarda
+    (429/5xx/ağ hatası) normal retry uygulanır (sofascore_scraper.fetch_json ile
+    aynı mantık, sadece 404'te kısa devre).
+
+    Döner: (data, None) başarılıysa; (None, "404") kalıcı veri-yoksa;
+    (None, hata_metni) diğer (geçici olabilir, tekrar denenebilir) hatalarda."""
+    path = f"/api/v1/player/{pid}/attribute-overviews"
+    last = None
+    for attempt in range(retries):
+        res = page.evaluate(_FETCH_JS, path)
+        if res["status"] == 200:
+            page.wait_for_timeout(int(delay * 1000))
+            return json.loads(res["body"]), None
+        if res["status"] == 404:
+            page.wait_for_timeout(int(delay * 1000))
+            return None, "404"
+        last = f"{res['status']}: {res['body'][:120]}"
+        page.wait_for_timeout(int((delay + attempt) * 1000))
+    return None, last or "bilinmeyen hata"
+
+
+def fetch_attribute_json(page, pid: int, delay: float, retries: int = 3):
+    """attribute-overviews çeker.
+
+    Dönüş: ("ok", json) | ("nodata", None) | ("error", mesaj).
+    - 200 → veri var.
+    - 404 → Sofascore bu oyuncu için attribute üretmemiş; KALICI, tekrar deneme
+      (oyuncu attr_checked_at ile işaretlenip bir daha sorulmaz).
+    - Diğer/timeout → geçici olabilir; retries kadar dener, sonra "error".
+    """
+    path = f"/api/v1/player/{pid}/attribute-overviews"
+    last = None
+    for attempt in range(retries):
+        res = page.evaluate(_FETCH_JS, path)
+        status = res["status"]
+        if status == 200:
+            page.wait_for_timeout(int(delay * 1000))
+            return "ok", json.loads(res["body"])
+        if status == 404:
+            page.wait_for_timeout(int(delay * 1000))
+            return "nodata", None
+        last = f"{status}: {res['body'][:120]}"
+        page.wait_for_timeout(int((delay + attempt) * 1000))
+    return "error", last
 
 
 def parse_attributes(data: dict) -> dict[str, float]:
@@ -118,13 +168,21 @@ def main() -> None:
                 if i > 1 and i % 40 == 1:
                     refresh_clearance(page)  # uzun koşuda oturumu taze tut
                 try:
-                    data = fetch_json(page, f"/api/v1/player/{pid}/attribute-overviews", args.delay)
-                    attrs = parse_attributes(data)
-                    update_player(engine, pid, attrs)
-                    if attrs:
-                        filled += 1
-                    else:
-                        empty += 1  # veri yok ama checked işaretlendi (tekrar denenmez)
+                    status, data = fetch_attribute_json(page, pid, args.delay)
+                    if status == "ok":
+                        attrs = parse_attributes(data)
+                        update_player(engine, pid, attrs)  # attr_checked_at işaretlenir
+                        if attrs:
+                            filled += 1
+                        else:
+                            empty += 1
+                    elif status == "nodata":
+                        # 404: kalıcı veri yok -> işaretle, bir daha sorulmasın
+                        update_player(engine, pid, {})
+                        empty += 1
+                    else:  # "error": geçici -> işaretleme, sonraki koşuda tekrar denenir
+                        failed += 1
+                        print(f"  oyuncu {pid} geçici hata: {data}")
                 except Exception as exc:  # noqa: BLE001 - biri diğerlerini durdurmasın
                     failed += 1
                     print(f"  oyuncu {pid} hata: {exc}")
@@ -133,8 +191,8 @@ def main() -> None:
         finally:
             browser.close()
 
-    print(f"\nBitti. {filled} oyuncu attribute'la dolduruldu, {empty} boş (veri yok), "
-          f"{failed} hata. Hatalılar bir sonraki koşuda tekrar denenir.")
+    print(f"\nBitti. {filled} oyuncu attribute'la dolduruldu, {empty} boş/veri yok "
+          f"(işaretlendi, tekrar denenmez), {failed} geçici hata (sonraki koşuda tekrar).")
 
 
 if __name__ == "__main__":

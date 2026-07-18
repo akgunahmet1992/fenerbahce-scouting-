@@ -1,0 +1,51 @@
+>>> Tam kurulum tamamlanmis -> GUNCELLEME MODU: son 8 gunun maclari (delta) + tum analitik/rapor tazeleme (S12B/S14B dahil)
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0] | limit: None ===
+
+==================================================================
+>>> S0  ortam + paketler + sema
+==================================================================
+  [002_add_advanced_stats.sql] kolon(lar) zaten var, atlanıyor.
+  [003_add_transfermarkt.sql] kolon(lar) zaten var, atlanıyor.
+  [011_matches_patch.sql] kolon(lar) zaten var, atlanıyor.
+  [011_matches_patch.sql] kolon(lar) zaten var, atlanıyor.
+  ortam tamam: paketler + DB baglantisi + sema (010+011+012)
+<<< S0 tamam (1 sn)
+
+==================================================================
+>>> S2  mac cekimi (lig x sezon, checkpoint'li)
+==================================================================
+    sezon 26/27 (id=96668) bos/baslamamis - geciliyor
+  lig 17 sezon 25/26 (id=76986)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97268) bos/baslamamis - geciliyor
+  lig 8 sezon 25/26 (id=77559)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=95836) bos/baslamamis - geciliyor
+  lig 23 sezon 25/26 (id=76457)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97464) bos/baslamamis - geciliyor
+  lig 35 sezon 25/26 (id=77333)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96127) bos/baslamamis - geciliyor
+  lig 34 sezon 25/26 (id=77356)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97436) bos/baslamamis - geciliyor
+  lig 238 sezon 25/26 (id=77806)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96143) bos/baslamamis - geciliyor
+  lig 37 sezon 25/26 (id=77012)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=98080) bos/baslamamis - geciliyor
+  lig 52 sezon 25/26 (id=77805)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96616) bos/baslamamis - geciliyor
+  lig 38 sezon 25/26 (id=77040)
+    30 event listelendi; 0 mac detay bekliyor
+
+^C ? S2 durduruldu. Checkpoint'ler korundu; AYNI komut kaldigi yerden devam eder.
+Future exception was never retrieved
+future: <Future finished exception=TargetClosedError('Target page, context or browser has been closed')>
+playwright._impl._errors.TargetClosedError: Target page, context or browser has been closed
+Future exception was never retrieved
+future: <Future finished exception=TargetClosedError('Target page, context or browser has been closed')>
+playwright._impl._errors.TargetClosedError: Target page, context or browser has been closed

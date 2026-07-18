@@ -1,11 +1,11 @@
-"""Scout raporu — tüm modelleri tek tabloda birleştiren sürücü.
+"""Scout raporu v1.5 "Dürüst Çekirdek" — sıralama DOĞRULANMIŞ eksene dayanır.
 
-composite (tema skorları) üstüne şu modelleri kolon olarak ekler ve tek Excel'de
-yan yana sunar:
-  Genel (kompozit), RolUyum (--role verilirse), Deger (Moneyball), Potansiyel
-  (yaş-projeksiyon), StilUyum (Fenerbahçe centroid), Konsensus (bunların ort.).
-Filtreler: yaş, değer tavanı, mevki, rol, yerli, Fener-hariç. Kısa listeye radar
-PNG üretir. (Benzer-oyuncu arama ayrı: scouting/similarity.py)
+Kalite/sıralama ekseni = **BGP** (Beklenen Gelecek Performans; WP0.2'de temporal
+split ile doğrulandı: test Pearson 0.493 > ham rating 0.469 > eski Genel_adj
+0.315). SIRALAMADAN İDAM EDİLENLER (WP0.1/0.2 kanıtıyla): Genel_adj ekseni,
+StilUyum (gürültü), uydurma ağırlıklı Konsensus. Temalar/TM/trend YAN BİLGİ
+kolonu olarak kalır — karar insanındır, skor dürüsttür.
+(StilUyum P3'te player_fit.py olarak gerçek haliyle dönecek — bkz. BLUEPRINT.)
 
 Kullanım:
     python scouting/scout_report.py --max-age 23 --max-value 25000000
@@ -19,11 +19,11 @@ import argparse
 import numpy as np
 import pandas as pd
 
-from common import OUTPUT_DIR, load_players
+from common import OUTPUT_DIR, add_bgp, load_players
 from composite import THEME_NAMES, add_composites, add_spos
 from potential import add_potential
 from roles import ROLES, role_fit
-from style_fit import _cos, _vec
+from trend import load_trend_slopes
 from value_model import add_value_score
 from radar import make_radar
 
@@ -42,9 +42,9 @@ def main() -> None:
     ap.add_argument("--role", help="Rol (roles.py --list)")
     ap.add_argument("--yerli", action="store_true", help="Sadece Türkiye uyruklu")
     ap.add_argument("--include-fener", action="store_true", help="Fener oyuncularını da dahil et")
-    ap.add_argument("--model", default="konsensus",
-                    choices=["konsensus", "genel", "value", "potential", "style", "role"],
-                    help="Sıralama modeli")
+    ap.add_argument("--model", default="kalite",
+                    choices=["kalite", "konsensus", "genel", "value", "potential", "role"],
+                    help="Sıralama ekseni (kalite=BGP; konsensus/genel eski adlar, aynı eksene gider)")
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--radar", type=int, default=0, help="İlk N oyuncuya radar PNG")
     ap.add_argument("--out", default=str(OUTPUT_DIR / "scout_report.xlsx"))
@@ -56,26 +56,17 @@ def main() -> None:
     if args.role and args.role not in ROLES:
         s(f"Bilinmeyen rol: {args.role}. roles.py --list"); return
 
-    # --- Tüm havuz: percentile + centroid tabanı (yaş sınırsız) ---
+    # --- Tüm havuz (yaş sınırsız — yüzdelik tabanı) ---
     df = load_players(min_minutes=args.min_minutes)
-    df = add_composites(add_spos(df))
-    df = add_value_score(df)
-    df = add_potential(df)
+    df = add_composites(add_spos(df))     # temalar artık YAN BİLGİ (sıralamaya girmez)
+    df = add_bgp(df)                      # DOĞRULANMIŞ eksen (WP0.2: 0.493)
+    slopes = load_trend_slopes()          # 3-sezon eğimi (yalnız açıklayıcı)
+    if not slopes.empty:
+        df = df.merge(slopes, on="sofascore_id", how="left")
+    df = add_value_score(df)              # BGP-tabanlı değer
+    df = add_potential(df)                # BGP-tabanlı mean-reversion + yaş
 
-    # StilUyum: Fener kadro centroid'i (mevki başına), adaya kosinüs
-    fener = df[df["team_name"].fillna("").str.contains("Fenerbah")]
-    if not fener.empty:
-        centroids = fener.groupby("spos")[THEME_NAMES].mean()
-        overall = np.nan_to_num(fener[THEME_NAMES].mean().to_numpy(float), nan=50.0)
-        def cfor(sp):
-            if sp in centroids.index:
-                v = centroids.loc[sp].to_numpy(float)
-                if not np.isnan(v).all():
-                    return np.nan_to_num(v, nan=50.0)
-            return overall
-        df["StilUyum"] = [ _cos(_vec(r), cfor(r["spos"])) * 100 for _, r in df.iterrows() ]
-    else:
-        df["StilUyum"] = np.nan
+    # StilUyum İDAM EDİLDİ (WP0.1: gürültü). P3 player_fit.py gerçek ikamesi olacak.
 
     if args.role:
         df["RolUyum"] = role_fit(df, args.role)
@@ -98,31 +89,37 @@ def main() -> None:
     if c.empty:
         s("Filtrelere uyan oyuncu yok."); return
 
-    # --- Konsensus (mevcut model kolonlarının ortalaması) ---
-    model_cols = ["Genel", "value_score", "potential", "StilUyum"]
-    if args.role:
-        model_cols.append("RolUyum")
-    c["Konsensus"] = c[[m for m in model_cols if m in c.columns]].mean(axis=1, skipna=True)
-
-    sort_map = {"konsensus": "Konsensus", "genel": "Genel", "value": "value_score",
-                "potential": "potential", "style": "StilUyum", "role": "RolUyum"}
-    sort_col = sort_map[args.model]
+    # --- Sıralama ekseni: BGP (uydurma ağırlıklı Konsensus İDAM EDİLDİ) ---
+    # Tek sahte sayı yerine: doğrulanmış BGP sıralar, diğerleri YAN YANA gösterilir.
+    c["Kalite"] = c["BGP_pct"]
+    sort_map = {"kalite": "Kalite", "konsensus": "Kalite", "genel": "Kalite",
+                "value": "value_score", "potential": "potential", "role": "RolUyum"}
+    sort_col = sort_map.get(args.model, "Kalite")
     if sort_col not in c.columns:
-        sort_col = "Konsensus"
+        sort_col = "Kalite"
     ranked = c.sort_values(sort_col, ascending=False)
 
     # --- Excel çıktısı ---
+    mv_best = ranked["mv_best_eur"] if "mv_best_eur" in ranked.columns else ranked["market_value_eur"]
     view = pd.DataFrame({
         "Oyuncu": ranked["name"], "Yas": ranked["age"].astype("Int64"),
         "Mevki": ranked["spos"], "Kulup": ranked["team_name"],
-        "Lig": ranked["tournament_name"], "Rating": ranked["rating"].round(2),
-        "Genel": ranked["Genel"].round(0),
+        "Lig": ranked["tournament_name"], "LigKat": ranked["lig_katsayi"].round(2),
+        "Rating": ranked["rating"].round(2),
+        "BGP": ranked["BGP"].round(2),          # doğrulanmış gelecek-rating tahmini
+        "Kalite": ranked["Kalite"].round(0),    # BGP mevki-içi yüzdelik (sıralama ekseni)
         **({"RolUyum": ranked["RolUyum"].round(0)} if args.role else {}),
         "Deger": ranked["value_score"].round(0),
         "Potansiyel": ranked["potential"].round(0),
-        "StilUyum": ranked["StilUyum"].round(0),
-        "Konsensus": ranked["Konsensus"].round(0),
-        "PiyasaDegeri_M": (ranked["market_value_eur"] / 1e6).round(1),
+        "Trend": (ranked["egim"].round(1) if "egim" in ranked.columns else ""),
+        "PiyasaDegeri_M": (mv_best / 1e6).round(1),
+        "SozlesmeBitis": pd.to_datetime(
+            ranked.get("tm_contract_expiry"), errors="coerce").dt.date
+        if "tm_contract_expiry" in ranked.columns else "",
+        "Trend_%": (ranked["tm_value_trend_pct"].round(0)
+                    if "tm_value_trend_pct" in ranked.columns else ""),
+        "SozlesmeFirsati": (ranked["SozlesmeFirsati"].map({True: "EVET", False: ""})
+                            if "SozlesmeFirsati" in ranked.columns else ""),
         **{t: ranked[t].round(0) for t in THEME_NAMES},
     })
     with pd.ExcelWriter(args.out, engine="openpyxl") as xw:
@@ -134,11 +131,14 @@ def main() -> None:
 
     s(f"=== SCOUT RAPORU — sirala: {args.model} ({len(ranked)} aday) ===")
     for i, r in enumerate(ranked.head(args.top).itertuples(index=False), 1):
-        mv = f"{r.market_value_eur/1e6:.1f}M" if pd.notna(r.market_value_eur) else "?"
+        mvv = getattr(r, "mv_best_eur", r.market_value_eur)
+        mv = f"{mvv/1e6:.1f}M" if pd.notna(mvv) else "?"
         extra = f" Rol {r.RolUyum:.0f}" if args.role and pd.notna(r.RolUyum) else ""
-        s(f"{i:2d}. Kons {r.Konsensus:.0f}{extra} | {r.name} ({int(r.age)}) {r.spos} | "
-          f"{r.team_name} | Genel {r.Genel:.0f} Deger {r.value_score:.0f} "
-          f"Pot {r.potential:.0f} Stil {r.StilUyum:.0f} | {mv}")
+        firsat = " *SOZ<1yil" if getattr(r, "SozlesmeFirsati", False) else ""
+        tr = f" Trend {r.egim:+.0f}" if getattr(r, "egim", None) is not None and pd.notna(getattr(r, "egim", None)) else ""
+        s(f"{i:2d}. Kalite {r.Kalite:.0f} (BGP {r.BGP:.2f}){extra} | {r.name} ({int(r.age)}) "
+          f"{r.spos} | {r.team_name} | Deger {r.value_score:.0f} "
+          f"Pot {r.potential:.0f}{tr} | {mv}{firsat}")
     s(f"\nExcel: {args.out}")
 
     # --- Radar PNG (ilk N) ---

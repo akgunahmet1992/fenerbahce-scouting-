@@ -1,0 +1,97 @@
+leagues:
+  8:
+    name: LaLiga
+    elo_avg: 1661.6
+    coefficient: 0.906
+    match_coverage: 1.0
+    source: clubelo
+  17:
+    name: Premier League
+    elo_avg: 1833.4
+    coefficient: 1.0
+    match_coverage: 1.0
+    source: clubelo
+  18:
+    name: Championship
+    elo_avg: 1571.2
+    coefficient: 0.857
+    match_coverage: 1.0
+    source: clubelo
+  23:
+    name: Serie A
+    elo_avg: 1667.3
+    coefficient: 0.909
+    match_coverage: 1.0
+    source: clubelo
+  34:
+    name: Ligue 1
+    elo_avg: 1608.8
+    coefficient: 0.877
+    match_coverage: 1.0
+    source: clubelo
+  35:
+    name: Bundesliga
+    elo_avg: 1612.2
+    coefficient: 0.879
+    match_coverage: 1.0
+    source: clubelo
+  36:
+    name: Scottish Premiership
+    elo_avg: 1347.4
+    coefficient: 0.735
+    match_coverage: 1.0
+    source: clubelo
+  37:
+    name: VriendenLoterij Eredivisie
+    elo_avg: 1495.3
+    coefficient: 0.816
+    match_coverage: 0.9
+    source: clubelo
+  38:
+    name: Pro League
+    elo_avg: 1512.3
+    coefficient: 0.825
+    match_coverage: 0.9
+    source: clubelo
+  39:
+    name: Danish Superliga
+    elo_avg: 1485.5
+    coefficient: 0.81
+    match_coverage: 1.0
+    source: clubelo
+  45:
+    name: Austrian Bundesliga
+    elo_avg: 1412.3
+    coefficient: 0.77
+    match_coverage: 0.83
+    source: clubelo
+  52:
+    name: Trendyol Süper Lig
+    elo_avg: 1420.3
+    coefficient: 0.775
+    match_coverage: 1.0
+    source: clubelo
+  155:
+    name: Liga Profesional de Fútbol
+    elo_avg: 1478.3
+    coefficient: 0.806
+    match_coverage: 0.7
+    source: clubelo
+  215:
+    name: Swiss Super League
+    elo_avg: 1460.2
+    coefficient: 0.796
+    match_coverage: 1.0
+    source: clubelo
+  238:
+    name: Liga Portugal Betclic
+    elo_avg: 1547.9
+    coefficient: 0.844
+    match_coverage: 1.0
+    source: clubelo
+  325:
+    name: Brasileirão Betano
+    elo_avg: 1533.2
+    coefficient: 0.836
+    match_coverage: 0.7
+    source: clubelo

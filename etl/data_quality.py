@@ -35,6 +35,51 @@ def s(t) -> None:
     print(str(t).encode("ascii", "replace").decode())
 
 
+def check_match_tables(engine, quick: bool = False) -> list[str]:
+    """Maç tabloları sağlık kontrolü (WP1.4 / tek_komut S3). SERT sorunları
+    liste olarak döner (boş liste = temiz); bilgi satırlarını konsola basar."""
+    problems: list[str] = []
+    cnt = {}
+    for t in ("matches", "team_matches", "player_matches", "incidents"):
+        cnt[t] = int(pd.read_sql(f"SELECT COUNT(*) n FROM {t}", engine)["n"][0])
+    s("\n=== MAC TABLOLARI ===")
+    s(f"  satirlar: {cnt}")
+    if cnt["matches"] == 0:
+        problems.append("matches tablosu bos (S2/match_scraper kosulmadi mi?)")
+        return problems
+    fin = pd.read_sql(
+        "SELECT COUNT(*) n, SUM(lineups_fetched_at IS NULL) l, "
+        "SUM(stats_fetched_at IS NULL) st, SUM(incidents_fetched_at IS NULL) i "
+        "FROM matches WHERE status='finished'", engine).iloc[0]
+    s(f"  bitmis mac: {int(fin['n'])} | detay bekleyen: lineups={int(fin['l'] or 0)} "
+      f"stats={int(fin['st'] or 0)} incidents={int(fin['i'] or 0)}")
+    ppm = pd.read_sql(
+        "SELECT match_id, COUNT(*) n FROM player_matches GROUP BY match_id", engine)
+    if len(ppm):
+        s(f"  mac basina oyuncu: min={int(ppm['n'].min())} "
+          f"ort={ppm['n'].mean():.1f} max={int(ppm['n'].max())}")
+        kotu = int(((ppm["n"] < 20) | (ppm["n"] > 44)).sum())
+        if kotu > max(2, len(ppm) * 0.02):
+            problems.append(f"{kotu} macta oyuncu sayisi 20-44 disi (lineup parse?)")
+    if cnt["player_matches"]:
+        nullr = pd.read_sql(
+            "SELECT AVG(rating IS NULL) r FROM player_matches", engine)["r"][0]
+        s(f"  player_matches rating NULL orani: %{float(nullr or 0) * 100:.1f}")
+    orphan = int(pd.read_sql(
+        "SELECT COUNT(*) n FROM player_matches pm LEFT JOIN matches m "
+        "ON m.match_id=pm.match_id WHERE m.match_id IS NULL", engine)["n"][0])
+    if orphan:
+        problems.append(f"{orphan} sahipsiz player_matches satiri")
+    cov = pd.read_sql(
+        "SELECT COALESCE(l.name, CAST(m.tournament_id AS CHAR)) lig, "
+        "m.season_label sezon, COUNT(*) mac FROM matches m "
+        "LEFT JOIN leagues_dim l ON l.tournament_id=m.tournament_id "
+        "WHERE m.status='finished' GROUP BY lig, sezon ORDER BY lig, sezon", engine)
+    s("  kapsama (bitmis mac, lig x sezon):")
+    s(cov.to_string(index=False))
+    return problems
+
+
 def main() -> None:
     engine = get_engine()
     total = int(pd.read_sql("SELECT COUNT(*) n FROM players", engine)["n"][0])
@@ -100,6 +145,12 @@ def main() -> None:
         us["matched"] = us["matched"].fillna(0)
         us["oran_%"] = (us["matched"] / us["n"] * 100).round(1)
         s(us.to_string(index=False))
+
+    try:
+        for pr in check_match_tables(engine):
+            s(f"  !! {pr}")
+    except Exception as exc:  # noqa: BLE001 — maç tabloları henüz yoksa kırılma
+        s(f"  (mac tablolari kontrolu atlandi: {exc})")
 
     s("\nBitti.")
 

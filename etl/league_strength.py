@@ -135,8 +135,17 @@ def main() -> None:
         safe_print(f"  {r['coefficient']:.3f} | {r['name']:28} | kaynak={r['source']:15} "
                   f"| kapsam=%{r['match_coverage']*100:3.0f} | {elo_s}")
 
+    def _native(o):
+        """numpy skalerlerini (float64/int64) python tipine çevir — yaml.safe_dump
+        aksi halde RepresenterError verir."""
+        if isinstance(o, dict):
+            return {k: _native(v) for k, v in o.items()}
+        if hasattr(o, "item"):  # numpy skaler
+            return o.item()
+        return o
+
     OUT_FILE.write_text(
-        yaml.safe_dump({"leagues": results}, allow_unicode=True, sort_keys=False),
+        yaml.safe_dump({"leagues": _native(results)}, allow_unicode=True, sort_keys=False),
         encoding="utf-8")
     safe_print(f"\nYazildi: {OUT_FILE}")
     safe_print("composite.py bu dosyayi okuyup skorlari lig gucune gore duzeltecek (Gun 6).")

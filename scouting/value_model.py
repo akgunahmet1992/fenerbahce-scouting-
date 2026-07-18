@@ -17,10 +17,41 @@ from common import OUTPUT_DIR, load_players, pct
 from composite import add_composites, add_spos
 
 
-def add_value_score(df: pd.DataFrame, buffer_m: float = 3.0) -> pd.DataFrame:
-    """value_eff = Genel / (değer[M€] + tampon); mevki-içi 0-100 = value_score."""
-    mv_m = pd.to_numeric(df["market_value_eur"], errors="coerce") / 1e6
-    df["value_eff"] = df["Genel"] / (mv_m + buffer_m)
+def add_value_score(df: pd.DataFrame, buffer_m: float = 8.0) -> pd.DataFrame:
+    """value_eff = Genel_adj**2 / (değer[M€] + tampon); mevki-içi 0-100 = value_score.
+
+    - **Kalite-ağırlıklı:** kaliteyi KARELEYEREK saf ucuzluğun baskınlığı kırılır —
+      düşük-kaliteli 0.5M'lik oyuncu artık otomatik zirveye çıkmaz; kaliteli-biraz
+      pahalı onu geçer. (buffer 8M: çok ucuz oyuncular arası fiyat farkı yumuşar.)
+    - Piyasa değeri: Transfermarkt (tm_market_value_eur) varsa onu, yoksa Sofascore.
+    - Taban skor lig-düzeltilmiş `Genel_adj` (yoksa Genel).
+    - Sözleşme fırsatı: bitişe ≤12 ay kalana ×1.15 + SozlesmeFirsati bayrağı.
+    """
+    # Piyasa değeri coalesce (TM öncelikli)
+    mv = pd.to_numeric(df["market_value_eur"], errors="coerce")
+    if "tm_market_value_eur" in df.columns:
+        tm = pd.to_numeric(df["tm_market_value_eur"], errors="coerce")
+        mv = tm.where(tm.notna(), mv)
+    df["mv_best_eur"] = mv
+    mv_m = mv / 1e6
+
+    # Sözleşme bitişine kalan ay (TM)
+    if "tm_contract_expiry" in df.columns:
+        exp = pd.to_datetime(df["tm_contract_expiry"], errors="coerce")
+        df["sozlesme_ay"] = (exp - pd.Timestamp.today().normalize()).dt.days / 30.44
+    else:
+        df["sozlesme_ay"] = pd.NA
+    firsat = df["sozlesme_ay"].notna() & (df["sozlesme_ay"] <= 12)
+    df["SozlesmeFirsati"] = firsat
+
+    # Taban: DOĞRULANMIŞ eksen BGP_pct (v1.5; Genel_adj emekli — WP0.1/0.2).
+    if "BGP_pct" not in df.columns:
+        from common import add_bgp  # noqa: PLC0415 - döngüsel importu önle
+        df = add_bgp(df)
+    base = pd.to_numeric(df["BGP_pct"], errors="coerce")
+    eff = (base ** 2) / (mv_m + buffer_m)   # kalite-ağırlıklı (kare) — ucuzluk baskınlığı kırılır
+    eff = eff * firsat.map({True: 1.15, False: 1.0})
+    df["value_eff"] = eff
     df.loc[mv_m.isna(), "value_eff"] = pd.NA
     df["value_score"] = df.groupby("spos")["value_eff"].transform(pct)
     return df
@@ -47,17 +78,19 @@ def main() -> None:
     def s(t):
         print(str(t).encode("ascii", "replace").decode())
 
-    s(f"=== DEGER / MONEYBALL — top {args.top} (Genel kalite / piyasa degeri) ===")
+    s(f"=== DEGER / MONEYBALL — top {args.top} (BGP-tabanli kalite / deger; v1.5) ===")
     for i, r in enumerate(ranked.head(args.top).itertuples(index=False), 1):
-        mv = f"{r.market_value_eur/1e6:.1f}M" if pd.notna(r.market_value_eur) else "?"
+        mv = f"{r.mv_best_eur/1e6:.1f}M" if pd.notna(r.mv_best_eur) else "?"
+        firsat = " *SOZLESME<1yil" if getattr(r, "SozlesmeFirsati", False) else ""
         s(f"{i:2d}. {r.value_score:.0f} | {r.name} ({int(r.age)}) {r.spos} | "
-          f"{r.team_name} [{r.tournament_name}] | Genel {r.Genel:.0f} | rating "
-          f"{r.rating:.2f} | {mv}")
+          f"{r.team_name} [{r.tournament_name}] | Kalite {r.BGP_pct:.0f} (BGP {r.BGP:.2f}) | "
+          f"{mv}{firsat}")
 
     out_cols = ["name", "age", "spos", "team_name", "tournament_name", "rating",
-                "Genel", "market_value_eur", "value_eff", "value_score"]
-    ranked[out_cols].to_csv(OUTPUT_DIR / "value_model.csv", index=False,
-                            encoding="utf-8-sig")
+                "BGP", "BGP_pct", "mv_best_eur", "sozlesme_ay",
+                "SozlesmeFirsati", "value_eff", "value_score"]
+    ranked[[c for c in out_cols if c in ranked.columns]].to_csv(
+        OUTPUT_DIR / "value_model.csv", index=False, encoding="utf-8-sig")
     s(f"\nCSV: {OUTPUT_DIR / 'value_model.csv'}")
 
 

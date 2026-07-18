@@ -1,0 +1,835 @@
+!!! EMEKLI (2026-07-16): Bu akisin yerini tek_komut.py aldi (runbook:
+!!! BUYUK_PLAN.md). Bu dosya tarihce olarak duruyor; WP tanimlarina bakmak
+!!! icin kullanilabilir ama oturum promptlarini ARTIK KULLANMA.
+
+================================================================================
+FENERBAHCE SCOUTING — OTURUM YOL HARITASI (kopyala-yapistir)
+Hazirlayan: Fable | 2026-07-15 | Kaynak: BLUEPRINT.md v3 (anayasa degismedi)
+Kaldigimiz yer: WP1.2 bitti → SIRADAKI: WP1.3
+================================================================================
+
+Bu dosya WP basina bir "PROMPT" blogu icerir. Blogu komple kopyala, blokta
+yazan modelle (Opus ya da Sonnet) YENI bir Claude Code oturumu ac, yapistir.
+Model sana soru sormaz; kodu yazar ve calistiracagin komutlari verir.
+Komutlar ciktiyi otomatik olarak oturum_ciktilari\ klasorune kaydeder —
+Fable denetimi oradan yapar.
+
+--------------------------------------------------------------------------------
+BOLUM 0 — ISLEYIS (ilk okumada 2 dakika)
+--------------------------------------------------------------------------------
+
+1) HER TERMINAL OTURUMUNDA ILK KOMUT:
+   cd C:\Users\akgun\Documents\Python\fenerbahce-scouting
+
+2) BIR KERELIK KURULUM (cikti klasoru; klasor zaten olusturuldu ama garanti):
+   New-Item -ItemType Directory -Force oturum_ciktilari | Out-Null
+
+3) DONGU (her WP icin):
+   a. Sirasi gelen WP blogundaki PROMPT'u kopyala → yeni Opus/Sonnet
+      oturumuna yapistir.
+   b. Model kod yazar + NUMARALI PowerShell komutlari verir. Komutlari
+      sirayla calistir. Her komut ciktiyi hem ekrana hem
+      oturum_ciktilari\WPx_y_NN_*.txt dosyasina yazar (Tee-Object).
+   c. HATA cikarsa: ciktiyi AYNI Opus/Sonnet oturumuna yapistir — model
+      duzeltir, yeni komut verir. (Hata ayiklama dongusu ucuz modelde kalir.)
+   d. Kabul kriteri gecince model BLUEPRINT §H'yi isaretler. Oturumu kapat.
+   e. Fable'a don, SADECE sunu yaz: "WPx.y bitti". Fable oturum_ciktilari\
+      + BLUEPRINT'ten denetler, sonraki adimi onaylar.
+
+4) FABLE'A DONULECEK ZORUNLU NOKTALAR:
+   - Her WP bitiminde kisa onay ("WPx.y bitti")
+   - Kabul kriteri SAGLANAMAYAN her durum (model durmali; karari Fable verir)
+   - WP2.6 KAPISI (hangi metrik gecti kararini YALNIZ Fable yazar)
+   - WP1.5 ve WP4.1'deki haftalik cron kurulumu (scheduled-task'i Fable kurar)
+   - WP3.2 kume etiketleme + WP4.3 Artifact dashboard (Fable isi)
+
+5) MODEL DAGILIMI (gerekce: yeni istatistik tasarimi = Opus; kalip is,
+   pipeline, rapor, fit = Sonnet):
+   OPUS  : WP1.3, WP2.1, WP2.2, WP2.3, WP2.5, WP2.6, WP3.1, WP3.3, WP3.4
+   SONNET: WP1.4, WP1.5, WP2.4, WP3.2, WP4.1, WP4.2, WP4.3, WP4.4
+
+6) SIRA VE BAGIMLILIK (bir WP bitmeden sonrakine BASLAMA):
+   WP1.3 → WP1.4 (backfill: makine toplam 12-18 saat, geceye bol; lig-lig
+   resumable) → WP1.5 → [pip kurulumu] → WP2.1 → WP2.2 → WP2.3 → WP2.4 →
+   WP2.5 → WP2.6 [KAPI: Fable] → WP3.1 → WP3.2 → WP3.3 → WP3.4 →
+   WP4.1 → WP4.2 → WP4.3 → WP4.4
+   Tahmini: ~16 oturum + backfill geceleri.
+
+7) KOMUT KALIBI (modellere promptta dikte edildi; senin ezberlemen gerekmez,
+   sadece kopyala-calistir). Ornek:
+   cmd /c '.\.venv\Scripts\python.exe etl\match_scraper.py --league 52 --limit 3 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP1_3_02_minitest.txt
+   - cmd /c '...' sarmasi: hata mesajlarinin (stderr) dosyaya temiz yazilmasi icin.
+   - Tee-Object: cikti hem ekranda hem dosyada.
+   - Dosya adi WPx_y_NN_<ad>.txt: Fable bu adlardan sirayla okur.
+
+
+================================================================================
+WP1.3 — MAC SCRAPER (etl/match_scraper.py)                       [MODEL: OPUS]
+================================================================================
+ON KOSUL : yok — sirada ilk bu var.
+HEDEF    : sezon → event listesi → mac basina lineups+statistics+incidents →
+           4 fact tabloya idempotent upsert. Kabul: 1 ligde tam sezon ingest +
+           ikinci kosu 0 yeni satir.
+CIKTILAR : oturum_ciktilari\WP1_3_*.txt
+BITINCE  : Fable'a "WP1.3 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP1.3
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md (altın kurallar + WP1.2 doğrulanmış alan haritası)
+- BLUEPRINT.md (§D WP1.3 tanımı, §F kurallar, §I sorun→çözüm playbook)
+- etl/probe_match_output.md, etl/sofascore_scraper.py, db.py,
+  sql/010_matches_schema.sql
+- Checkpoint deseni için: enrich_attributes / attr_checked_at desenini
+  kullanan mevcut ETL dosyasına kısaca bak.
+
+GÖREV: WP1.3 — etl/match_scraper.py: sezon → event listesi → maç başına
+lineups + statistics + incidents → matches / team_matches / player_matches /
+incidents tablolarına idempotent upsert. CLI: --league, --season-back N
+(varsayılan 1), --since GG (son GG günün maçları, haftalık delta), --limit N
+(test için ilk N event). BLUEPRINT §D/WP1.3'e birebir uy.
+
+WP'YE ÖZEL NOTLAR:
+1. Alan adları YALNIZ doğrulanmış haritadan (CLAUDE.md + probe_match_output.md).
+   lineups.players[].statistics anahtarları maçtan maça değişir: .get ile oku,
+   olmayan NULL kalsın. xG çoğu maçta yok — expectedGoals varsa al, yoksa NULL,
+   ASLA türetme/tahmin etme.
+2. Playwright/Cloudflare kodu YAZMA: etl/sofascore_scraper.py'deki _launch /
+   fetch_json / list_seasons fonksiyonlarını REUSE et.
+3. Dim tabloları (players_dim, teams_dim, leagues_dim) event/lineup verisinden
+   upsert'le doldur (INSERT ... ON DUPLICATE KEY UPDATE). Şemada eksik önemli
+   alan görürsen yeni sql/011_*.sql dosyası ekle (RENAME/DROP yasak;
+   apply_schema idempotent, duplicate-column yutulur).
+4. Event checkpoint: işlenen event tekrar sorgulanmaz (attr_checked_at deseni);
+   ikinci koşu aynı sezonda 0 yeni istek/satır hedefler. 404 = kalıcı
+   (işaretle, geç, retry yok); 403 = refresh_clearance + delay artır (2→4sn);
+   429/5xx = işaretleME, sonraki koşu dener.
+5. İstekler arası ~2sn delay (scraper'daki deseni izle).
+6. --league değerleri BOŞLUKSUZ ASCII (tournament id ya da slug; ör. 52).
+   Boşluklu/Türkçe karakterli CLI argümanı YASAK (PowerShell/cmd tırnak
+   sorunu). Ad↔id eşlemesi script içinde/config'te dursun.
+7. Oynamayan yedekler player_matches'e yazılmaz (ya da net tek kural koy ve
+   kodda tek yerde belgele). dk_baslangic/dk_bitis: ilk 11 = 0'dan;
+   değişiklikler incidents substitution dakikasından.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse önce BLUEPRINT §I playbook;
+   orada yoksa makul varsayımı seç, kodun başına "# VARSAYIM:" yorumu ekle.
+2. Kodu SEN yazarsın ama HİÇBİR scripti ÇALIŞTIRMAZSIN. ast.parse ile
+   syntax-check et (zorunlu ve serbest). Sonra bana NUMARALI komut listesi ver.
+3. Verdiğin her komut şu kalıpta olsun (çıktı ekrana + dosyaya; python -c ile
+   inline kod YASAK, hep script dosyası kullan):
+   cmd /c '.\.venv\Scripts\python.exe <script ve argümanlar> 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP1_3_NN_<ad>.txt
+   NN = 01,02,... sıralı; dosya adları ASCII.
+4. Komut kurgusu: (01) şema kurulumu — db.apply_schema için uygun giriş
+   noktası yoksa 5 satırlık scripts/apply_schema.py yaz; (02) --limit 3 mini
+   test; (03) 1 lig tam sezon (Süper Lig, id 52); (04) AYNI komutu tekrar =
+   idempotency kanıtı (0 yeni satır); (05) tablo sayımları/özet scripti.
+5. Konsol print'leri ASCII-güvenli: print(str(x).encode('ascii','replace').decode()).
+6. Ben çıktı yapıştırdıkça: hata → düzelt + yeni komut ver. Kabul kriteri
+   (1 lig tam sezon + ikinci koşu 0 yeni satır) geçince: BLUEPRINT.md §H'de
+   WP1.3'ü [x] işaretle + tek satır sonuç yaz, CLAUDE.md "Güncel durum"u
+   güncelle ve DUR — WP1.4'e GEÇME.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP1.4 — BACKFILL HAZIRLIGI + VERI KALITESI                     [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP1.3 bitti (match_scraper calisiyor).
+HEDEF    : KOMUTLAR.txt'e 16 lig x 3 sezon backfill komutlari + data_quality
+           mac kontrolleri. Kabul: 3 sezon x 16 lig veri DB'de + kalite raporu
+           temiz. (Backfill kosularini SEN gece gece calistiracaksin.)
+CIKTILAR : oturum_ciktilari\WP1_4_*.txt (lig basina bir dosya + kalite raporu)
+BITINCE  : tum ligler bitince Fable'a "WP1.4 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP1.4
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP1.4, §F, §I)
+- etl/match_scraper.py (WP1.3'te yazıldı — CLI arayüzünü buradan öğren)
+- KOMUTLAR.txt, etl/data_quality.py, config/ altındaki lig config dosyası
+
+GÖREV: WP1.4 — iki parça:
+A) KOMUTLAR.txt'e "MAÇ BACKFILL" bölümü: 16 lig × --season-back 3, HER LİG
+   AYRI SATIR. Lig listesini TAHMİN ETME — players tablosundaki / config'teki
+   mevcut 16 ligi ve match_scraper'ın beklediği --league değerlerini kullan.
+   Her satır şu kalıpta (çıktı dosyaya):
+   cmd /c '.\.venv\Scripts\python.exe etl\match_scraper.py --league <id> --season-back 3 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP1_4_<lig_ascii>.txt
+   Nota yaz: checkpoint sayesinde kesilen koşu AYNI komutla kaldığı yerden
+   sürer; toplam süre 12-18 saat, lig lig / gece gece koşulur.
+B) etl/data_quality.py'ye maç-tablosu kontrolleri ekle: tablo satır sayıları,
+   maç başına player_matches oranı (~28-40 bekle), rating NULL oranı,
+   duplicate PK kontrolü, lig×sezon kapsama tablosu (hangi lig-sezonda kaç
+   maç). Konsol çıktısı ASCII-güvenli.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse önce BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (backfill satırları KOMUTLAR.txt'e,
+   kalite kontrol komutu bana).
+3. Kalite komutu kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe etl\data_quality.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP1_4_quality.txt
+4. Ben backfill'i günlere yayarak koşacağım; ara çıktıları yapıştırırsam
+   hata varsa düzelt. Tüm ligler + temiz kalite raporu görülünce:
+   BLUEPRINT §H'de WP1.4'ü [x] + tek satır sonuç, CLAUDE.md güncelle, DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP1.5 — PIPELINE STAGE (haftalik delta)                        [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP1.4 bitti (mac verisi DB'de).
+HEDEF    : run_pipeline.py'ye "match-ingest" stage (--since 8, tum ligler).
+           Kabul: delta kosusu <10 dk. CRON'U FABLE KURACAK.
+CIKTILAR : oturum_ciktilari\WP1_5_*.txt
+BITINCE  : Fable'a "WP1.5 bitti — cron kur" yaz (cron kurulumu Fable'da).
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP1.5
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP1.5, §F, §I)
+- run_pipeline.py (checkpoint-resume deseni), etl/match_scraper.py (CLI)
+
+GÖREV: WP1.5 — run_pipeline.py'ye "match-ingest" stage'i ekle: tüm ligler
+için match_scraper'ı --since 8 ile koşar; mevcut stage/checkpoint desenine
+birebir uyar. KOMUTLAR.txt'e "HAFTALIK GÜNCELLEME" bölümü ekle: pazartesi
+sabahı koşulacak TEK komut satırı.
+ÖNEMLİ: Cron/scheduled-task kurulumunu SEN YAPMA — o Fable oturumunda
+kurulacak. Sen sadece koşulacak komutu hazırla.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver.
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe run_pipeline.py --only match-ingest --since 8 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP1_5_01_delta.txt
+   (Gerçek bayrak adlarını run_pipeline.py'deki mevcut konvansiyondan al.)
+4. Ben çıktıyı yapıştırınca: hata → düzelt. Delta koşusu <10 dk sürüp temiz
+   bitince: BLUEPRINT §H'de WP1.5'i [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+P2 ON KOSULU — PAKET KURULUMU (prompt yok, direkt calistir)
+================================================================================
+WP2.1'e baslamadan once su komutu calistir, cikti dosyasini kontrol et:
+
+cmd /c '.\.venv\Scripts\python.exe -m pip install scikit-learn scipy 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_0_pip.txt
+
+
+================================================================================
+WP2.1 — SHRUNK METRICS (empirical-Bayes)                         [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP1.4 bitti + pip kurulumu yapildi.
+HEDEF    : analytics/shrunk_metrics.py; az-dakikali uclar bastirilir.
+CIKTILAR : oturum_ciktilari\WP2_1_*.txt
+BITINCE  : Fable'a "WP2.1 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP2.1
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP2.1, §I.1 doğrulama protokolü, §I.2 playbook)
+- analytics/validate_v1.py (panel + temporal-split deseni — reuse et)
+- scouting/common.py, db.py
+
+GÖREV: WP2.1 — analytics/shrunk_metrics.py: empirical-Bayes shrinkage,
+shrunk = (n·x̄ + k·prior)/(n+k). Veri artık player_matches'ten (maç-verisi):
+oyuncu-sezon, dakika-ağırlıklı ortalamalar; n = dk-ağırlıklı maç sayısı;
+prior = mevki ortalaması.
+
+WP'YE ÖZEL NOTLAR:
+1. k ∈ {3,5,8,10,15}: 2024→2025 çiftinde seç; 2025→2026'da SADECE test
+   (test yılında tuning YASAK — §I.1).
+2. Hedef değişken DAİMA dış gerçek: rating_2026. Rapor tablosunda iki
+   baseline zorunlu: ham rating 0.469 + MV 0.320.
+3. Kabul: az-dakikalı uçların bastırıldığını gösteren örnek tablo (ör. 200
+   dk'lık 7.8 rating'li oyuncu shrink sonrası nereye indi) + test Pearson'ları.
+4. Sonuç ne olursa olsun (kötüyse de) §H'ye seçilen k ile birlikte yazılır.
+5. Rapor md'sini script kendisi utf-8 yazsın: analytics/output/shrunk_report.md
+   (validate_v1 deseni); konsola ASCII özet.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK, hep script dosyası).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\shrunk_metrics.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_1_01_kosu.txt
+4. Ben çıktıyı yapıştırınca: hata → düzelt. Kabul geçince: BLUEPRINT §H'de
+   WP2.1'i [x] + tek satır sonuç (k=? dahil), CLAUDE.md güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP2.2 — LIG KOPRUSU (ridge lig etkileri)                         [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP2.1 bitti.
+HEDEF    : analytics/league_bridge.py; lig katsayilari sezgisel sirali;
+           Genel_adj carpim hack'i emekli.
+CIKTILAR : oturum_ciktilari\WP2_2_*.txt
+BITINCE  : Fable'a "WP2.2 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP2.2
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP2.2, §I.1, §I.2)
+- analytics/shrunk_metrics.py (panel deseni), config/league_strength.yaml, db.py
+
+GÖREV: WP2.2 — analytics/league_bridge.py: maç-ratingleri üstünde ridge:
+rating ~ oyuncu_etkisi + lig_etkisi + ev/dep. Lig-değiştiren oyuncular
+köprüyü kurar; ClubElo (league_strength.yaml) sadece prior/sanity.
+
+WP'YE ÖZEL NOTLAR:
+1. Tasarım matrisi scipy.sparse OLMAK ZORUNDA (on binlerce oyuncu one-hot;
+   dense matris belleği çökertir). sklearn Ridge(solver uygun) kullan.
+2. Alpha grid {1,10,100,1000}: 2024→2025'te seç (§I.2).
+3. Lig-değiştiren oyuncu sayısını lig-çifti bazında raporla. Köprü zayıfsa
+   (az transfer) o lig için ClubElo prior'unda kal ve bunu raporda/§H'de
+   açıkça yaz (§I playbook).
+4. Kabul: lig katsayıları sezgisel sıralı — config/league_strength.yaml
+   (ClubElo) sırasıyla Spearman korelasyonunu raporla (yön doğru olmalı).
+5. Rapor: analytics/output/league_bridge_report.md (utf-8, script yazar);
+   konsola ASCII özet.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\league_bridge.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_2_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP2.2'yi [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP2.3 — RAKIP DUZELTMESI + FORM PENCERELERI                      [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP2.2 bitti.
+HEDEF    : analytics/opponent_adjust.py; baglam-duzeltilmis performans +
+           son-5/son-10 form. Kabul: fikstur sismesi duzelen somut ornek vaka.
+CIKTILAR : oturum_ciktilari\WP2_3_*.txt
+BITINCE  : Fable'a "WP2.3 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP2.3
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP2.3, §I.1, §I.2)
+- analytics/league_bridge.py (sparse ridge deseni), db.py
+
+GÖREV: WP2.3 — analytics/opponent_adjust.py: rating ~ rakip_gücü + ev/dep
+(ridge); artıklar = bağlam-düzeltilmiş performans. Son-5 / son-10 maç
+dk-ağırlıklı form pencereleri üret (ileride player_week_form'un metriği).
+
+WP'YE ÖZEL NOTLAR:
+1. Rakip gücü: WP3.1 henüz yok → rakip takımın sezonluk ortalama maç-rating'i
+   (team_matches/player_matches'ten türet). Basit tut, §D buna izin veriyor.
+2. Hedef/doğrulama: düzeltilmiş metrik 2025→2026 tahmininde baseline'larla
+   (0.469 / 0.320) kıyaslanır; temporal split (§I.1).
+3. Kabul: kolay/zor fikstür şişmesinin düzeldiğini gösteren EN AZ 1 somut,
+   isimli örnek vaka + tahmin tablosu.
+4. Rapor: analytics/output/opponent_adjust_report.md (utf-8, script yazar).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\opponent_adjust.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_3_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP2.3'ü [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP2.4 — YAS EGRILERI                                           [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP2.3 bitti.
+HEDEF    : analytics/aging.py; mevkiye ozel yas egrisi. Kabul: zirveler ~24-28.
+CIKTILAR : oturum_ciktilari\WP2_4_*.txt
+BITINCE  : Fable'a "WP2.4 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP2.4
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP2.4, §I.2)
+- scouting/common.py (add_season_age, backfill_identity hazır), db.py
+
+GÖREV: WP2.4 — analytics/aging.py: mevkiye-özel yaş eğrisi, panelden.
+
+WP'YE ÖZEL NOTLAR:
+1. Oyuncu-İÇİ değişim üzerinden fit (delta metodu: aynı oyuncunun ardışık
+   sezon rating farkları vs yaş) — havuz ortalaması survivorship yanlılığı
+   getirir, yapma.
+2. Mevki 4 grup: GK/DEF/MID/FWD. Örneklem küçükse grupları birleştir (§I.2).
+3. Kuadratik fit (numpy polyfit yeterli; scipy şart değil).
+4. Kabul: zirve yaşları ~24-28 bandında ve mevkiler arası sıra mantıklı
+   (GK geç, hücum erken). Konsol tablosu yeter, grafik şart değil.
+5. Rapor: analytics/output/aging_report.md (utf-8, script yazar).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\aging.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_4_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP2.4'ü [x] + tek satır sonuç (zirve
+   yaşlar dahil), CLAUDE.md güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP2.5 — RAPM (ridge plus-minus)                                  [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP2.4 bitti.
+HEDEF    : analytics/rapm.py. Kabul: yari-orneklem stabilite >0.5 (dk>=900) +
+           bilinen yildizlar ust dilimde.
+CIKTILAR : oturum_ciktilari\WP2_5_*.txt
+BITINCE  : Fable'a "WP2.5 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP2.5
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md (incidents alan haritası!), BLUEPRINT.md (§D WP2.5, §I.2)
+- analytics/league_bridge.py (sparse ridge deseni), db.py
+
+GÖREV: WP2.5 — analytics/rapm.py: lineups + incidents → segment bazlı
+sahada-iken gol farkı → ridge RAPM.
+
+WP'YE ÖZEL NOTLAR:
+1. Segmentler: maçı değişiklik ve gol dakikalarıyla dilimle; her segmentte
+   sahadaki oyuncular (ilk 11 + substitution playerIn/playerOut'tan güncelle)
+   + segmentin gol farkı. addedTime'ı dakikaya kat. Kırmızı kart (card,
+   incidentClass red) sahadaki oyuncu listesini değiştirir — hesaba kat.
+2. Tasarım matrisi scipy.sparse ZORUNLU. Ridge alpha grid {100,1000,10000}
+   (RAPM yüksek alpha ister); 2024→2025'te seç.
+3. dk<900 oyuncular tahmine girer ama RAPORA girmez (§D kabul kriteri).
+4. Kalecileri saha sinyalinden AYIR (§I.2 playbook).
+5. Stabilite testi: maçları rastgele ikiye böl, iki yarının RAPM korelasyonu
+   >0.5 olmalı (dk>=900 altkümesinde). Geçmezse §I.2: eşiği yükselt/raporla.
+6. Göz kontrolü: top-30 tablosu bas (bilinen yıldızlar üst dilimde mi).
+7. Rapor: analytics/output/rapm_report.md (utf-8, script yazar).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\rapm.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_5_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP2.5'i [x] + tek satır sonuç (alpha +
+   stabilite korelasyonu dahil), CLAUDE.md güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP2.6 — KAPI: validate_v2                          [MODEL: OPUS + KARAR FABLE]
+================================================================================
+ON KOSUL : WP2.1-2.5 bitti.
+HEDEF    : tek karsilastirma tablosu (tum yeni metrikler vs baseline'lar).
+           KARARI FABLE YAZAR — Opus tabloyu uretir ve durur.
+CIKTILAR : oturum_ciktilari\WP2_6_*.txt
+BITINCE  : Fable'a "WP2.6 tablosu hazir" yaz → karari Fable verir.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP2.6
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP2.6, §I.1 doğrulama protokolü)
+- analytics/shrunk_metrics.py, league_bridge.py, opponent_adjust.py,
+  aging.py, rapm.py (çıktı arayüzleri), scouting/common.py (BGP_COEF)
+
+GÖREV: WP2.6 — analytics/validate_v2.py: TEK tabloda, 2025→2026 dış-gerçek
+(rating_2026) tahmininde şunları kıyasla: baseline ham rating 0.469, MV
+0.320, BGP v1.5 0.493, WP2.1-2.5 metriklerinin her biri TEK BAŞINA, ve makul
+kombinasyonlar (ör. rating + shrunk + form + rapm; katsayılar 2024→2025'te
+lstsq/Ridge ile öğrenilir). Temporal split kuralları §I.1 — test yılında
+tuning YASAK.
+
+ÖNEMLİ — KARAR YAZMA:
+Sen tabloyu üret, analytics/output/validate_v2_report.md'ye yaz (utf-8),
+BLUEPRINT §H'ye SADECE şunu yaz: "WP2.6 tablosu hazır: analytics/output/
+validate_v2_report.md — karar Fable'da" ve DUR. Hangi metriğin gemiye
+bineceği kararını Fable yazacak.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\validate_v2.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP2_6_01_tablo.txt
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP3.1 — TAKIM MODELI (Dixon-Coles)                               [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP2.6 kapisi kapandi (Fable karari yazildi).
+HEDEF    : analytics/team_model.py. Kabul: tutulan sezonda log-loss <
+           sabit-olasilik baseline.
+CIKTILAR : oturum_ciktilari\WP3_1_*.txt
+BITINCE  : Fable'a "WP3.1 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP3.1
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP3.1, §I.2)
+- db.py (matches tablosu)
+
+GÖREV: WP3.1 — analytics/team_model.py: matches'ten Dixon-Coles/Poisson:
+hücum/savunma güçleri + ev avantajı → maç sonucu olasılıkları (1/X/2).
+
+WP'YE ÖZEL NOTLAR:
+1. ÖNCE bağımsız Poisson (sklearn PoissonRegressor ya da log-link GLM);
+   ρ (düşük-skor bağımlılık düzeltmesi) SONRA eklenir. MLE yakınsamazsa
+   Poisson'da kal (§I.2).
+2. Takım başına min 20 maç filtresi. Lig bazında ayrı model (ligler arası
+   güç kıyası WP2.2'nin işi, burada karıştırma).
+3. Değerlendirme: 2026 sezonu tutulur (train 2024+2025); log-loss vs
+   sabit-olasılık baseline (tarihsel 1/X/2 frekansları).
+4. Kabul: log-loss < baseline. Örnek çıktı: 5 bilinen maç için tahmin
+   olasılıkları tablosu.
+5. Rapor: analytics/output/team_model_report.md (utf-8, script yazar).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\team_model.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP3_1_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP3.1'i [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP3.2 — TAKIM STILI KUMELEME                                   [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP3.1 bitti.
+HEDEF    : analytics/team_style.py; kume merkez tablosu (etiketleri
+           Fable/kullanici verir).
+CIKTILAR : oturum_ciktilari\WP3_2_*.txt
+BITINCE  : Fable'a "WP3.2 bitti — kumeleri etiketle" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP3.2
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP3.2, §I.2)
+- db.py (team_matches tablosu)
+
+GÖREV: WP3.2 — analytics/team_style.py: team_matches sezon agregatlarından
+takım stil kümeleri (possession, şut, pas isabet, korner, faul, PPDA_proxy
+vb.). Z-score standardizasyon + k-means k=4..6 (silhouette ile seç, sklearn).
+
+WP'YE ÖZEL NOTLAR:
+1. Kümeleri SEN ETİKETLEME — küme merkezleri tablosunu (z-score'larla) ve
+   her takımın kümesini üret; etiketleri Fable/kullanıcı verecek (§D: elle
+   etiketlenir).
+2. Yüzeysel göz kontrolü tablosu: bilinen possession takımları (örn. City,
+   Barcelona) aynı kümede mi — sadece tablo, yorum kısa.
+3. Takım-sezon bazında kümele (takım stili sezonlar arası değişebilir).
+4. Rapor: analytics/output/team_style_report.md (utf-8, script yazar);
+   küme atamaları DB'ye ya da csv'ye (analytics/output/team_clusters.csv).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\team_style.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP3_2_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP3.2'yi [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP3.3 — OYUNCU-STIL UYUMU (player_fit)                           [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP3.2 bitti + kumeler etiketlendi (Fable).
+HEDEF    : analytics/player_fit.py — StilUyum'un GERCEK ikamesi.
+CIKTILAR : oturum_ciktilari\WP3_3_*.txt
+BITINCE  : Fable'a "WP3.3 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP3.3
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP3.3, §H'de WP2.6 kapı kararı!, §I)
+- analytics/team_style.py + team_clusters.csv, analytics/opponent_adjust.py
+
+GÖREV: WP3.3 — analytics/player_fit.py: oyuncu maç-performansı × takım
+stili etkileşimi → "Fenerbahçe'nin stil kümesinde beklenen performans"
+(StilUyum'un gerçek ikamesi).
+
+WP'YE ÖZEL NOTLAR:
+1. Performans metriği: WP2.6 kapısından GEÇEN metrik (§H'de yazıyor);
+   geçen yoksa ham rating.
+2. Yaklaşım basit kalsın: oyuncunun stil-kümesi-bazında (rakip ve kendi
+   takımı) performans farkları; küçük örneklemde mevki-grubu ortalamasına
+   shrink (§I.2).
+3. DÜRÜST ETİKET: çıktı kolonu StilFit_v2 + raporda "senaryo tahmini,
+   nedensel değil" notu.
+4. Kabul (yön testi): stil değiştiren (ör. possession → düşük-possession
+   takıma transfer) bilinen 2-3 oyuncuda modelin yönü doğru mu — tablo.
+5. Rapor: analytics/output/player_fit_report.md (utf-8, script yazar).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\player_fit.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP3_3_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP3.3'ü [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP3.4 — KAZANMA KATKISI (senaryo araci)                          [MODEL: OPUS]
+================================================================================
+ON KOSUL : WP3.3 bitti (RAPM WP2.5 + Dixon-Coles WP3.1 hazir).
+HEDEF    : analytics/win_contribution.py. Kabul: yildiz pozitif, dusus
+           oyuncusu negatif delta.
+CIKTILAR : oturum_ciktilari\WP3_4_*.txt
+BITINCE  : Fable'a "WP3.4 bitti — P3 kapandi" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni OPUS oturumuna yapistir) ----
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP3.4
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP3.4, §I)
+- analytics/rapm.py, analytics/team_model.py (çıktı arayüzleri)
+
+GÖREV: WP3.4 — analytics/win_contribution.py: senaryo aracı — "oyuncu X
+Fenerbahçe'ye gelir ve Y'nin dakikalarını alırsa → takım gücü değişimi →
+sezonluk beklenen puan Δ". RAPM (WP2.5) + Dixon-Coles (WP3.1) birleşimi.
+
+WP'YE ÖZEL NOTLAR:
+1. DÜRÜST ETİKET ZORUNLU: çıktının başlığına "senaryo tahmini — nedensel
+   değil" yaz (§D emri).
+2. CLI: --in <player_id> --out <player_id> (dakika devri varsayımı basit:
+   out'un dakikaları in'e). Takım gücü köprüsü: RAPM farkı → takım
+   hücum/savunma gücüne küçük düzeltme → DC ile sezon simülasyonu (kalan
+   fikstür ya da 34 maçlık jenerik sezon; basit tut, "# VARSAYIM:" ile
+   belgele).
+3. Kabul: 4-5 örnekli tablo — bilinen yıldız pozitif Δ, düşüş oyuncusu
+   negatif Δ.
+4. Rapor entegrasyon notu (koda değil rapora): KazanmaKatkısı + StilFit
+   raporda YAN YANA gösterilecek; tek "konsensüs" sayısı YOK (ancak WP2.6
+   kapısını geçen bileşimle olur).
+5. Rapor: analytics/output/win_contribution_report.md (utf-8, script yazar).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı (örnek):
+   cmd /c '.\.venv\Scripts\python.exe analytics\win_contribution.py --in 12345 --out 67890 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP3_4_01_senaryo.txt
+4. Kabul geçince: BLUEPRINT §H'de WP3.4'ü [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP4.1 — HAFTALIK FORM SNAPSHOT                                 [MODEL: SONNET]
+================================================================================
+ON KOSUL : P3 bitti.
+HEDEF    : player_week_form tablosu + pipeline stage. Cron guncellemesi Fable.
+CIKTILAR : oturum_ciktilari\WP4_1_*.txt
+BITINCE  : Fable'a "WP4.1 bitti — cron'a rapor tazeleme ekle" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP4.1
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP4.1, §I)
+- analytics/opponent_adjust.py (form pencereleri), run_pipeline.py, db.py
+
+GÖREV: WP4.1 — player_week_form snapshot tablosu: yeni sql/0XX_*.sql +
+haftalık doldurma scripti (opponent_adjust form pencerelerinden) +
+run_pipeline.py'ye stage.
+
+WP'YE ÖZEL NOTLAR:
+1. Şema: (player_id, hafta_tarihi) PK; form_5, form_10, dk_5, dk_10,
+   duzeltilmis_rating vb. — opponent_adjust çıktısına göre.
+2. İkinci koşu idempotent (aynı hafta upsert).
+3. Cron/scheduled-task değişikliğini SEN YAPMA — Fable yapacak. Haftalık
+   komutu KOMUTLAR.txt'e ekle.
+4. Kabul: snapshot dolu + ikinci koşu 0 yeni satır (upsert).
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\week_form_snapshot.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP4_1_01_kosu.txt
+4. Kabul geçince: BLUEPRINT §H'de WP4.1'i [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP4.2 — SCOUT REPORT v2 + PDF KARTLAR                          [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP4.1 bitti.
+HEDEF    : scout_report v2 (kalite ekseni = WP2.6'yi gecen metrik) + PDF
+           oyuncu kartlari. Elit dogrulama korunur.
+CIKTILAR : oturum_ciktilari\WP4_2_*.txt
+BITINCE  : Fable'a "WP4.2 bitti" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP4.2
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP4.2, §H'de WP2.6 kararı, §I)
+- scouting/scout_report.py, scouting/common.py (add_bgp, BGP_COEF)
+- analytics/ altındaki geçen metriklerin çıktı arayüzleri
+
+GÖREV: WP4.2 — scout_report v2 + PDF kartlar (matplotlib PdfPages).
+v1 raporlar emekli olur ama HİÇBİR DOSYA SİLİNMEZ.
+
+WP'YE ÖZEL NOTLAR:
+1. Kalite/sıralama ekseni: WP2.6 kapısından geçen metrik (§H'de yazıyor).
+2. PDF: oyuncu başına 1 kart — kimlik, kalite yüzdelikleri, son-N maç
+   düzeltilmiş-rating form eğrisi (player_week_form'dan), StilFit_v2 +
+   KazanmaKatkısı YAN YANA (dürüst etiketle).
+3. Elit doğrulama KORUNUR: --max-age 40 koşusunda Rodri/Kane tepede olmalı.
+4. Kabul: 1 örnek PDF + Excel v2 üretildi + elit doğrulama geçti.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe scouting\scout_report.py --max-age 40 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP4_2_01_elit.txt
+   (Gerçek bayrakları scout_report.py'deki mevcut CLI'dan al.)
+4. Kabul geçince: BLUEPRINT §H'de WP4.2'yi [x] + tek satır sonuç, CLAUDE.md
+   güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP4.3 — API GORUNUMLERI + DASHBOARD VERISI                     [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP4.2 bitti.
+HEDEF    : SQL view'lari + JSON export. Artifact dashboard'u FABLE yapar.
+CIKTILAR : oturum_ciktilari\WP4_3_*.txt
+BITINCE  : Fable'a "WP4.3 bitti — dashboard'u yap" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP4.3
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (§D WP4.3, §G vizyon, §I)
+- db.py, sql/ klasörü (konvansiyon), player_week_form şeması
+
+GÖREV: WP4.3 — iki parça:
+A) sql/0XX_views.sql: API-hazır görünümler — v_player_week_form,
+   v_scout_top (kalite ekseni sıralı ilk N), v_team_style, v_player_card
+   (kart verisi tek satırda). CREATE OR REPLACE VIEW.
+B) analytics/export_dashboard_json.py: view'lardan Artifact dashboard'un
+   okuyacağı TEK json (analytics/output/dashboard_data.json, utf-8) —
+   ilk N oyuncu kartı + takım stilleri + haftalık form serileri.
+Artifact dashboard'un kendisini SEN YAPMA — Fable yapacak.
+
+ÇALIŞMA ŞEKLİ — KESİN KURALLAR:
+1. Bana HİÇBİR SORU SORMA. Karar gerekirse BLUEPRINT §I; yoksa makul
+   varsayım + "# VARSAYIM:" yorumu.
+2. Kodu SEN yazarsın ama ÇALIŞTIRMAZSIN. ast.parse ile syntax-check et.
+   Sonra NUMARALI komut listesi ver (python -c YASAK).
+3. Komut kalıbı:
+   cmd /c '.\.venv\Scripts\python.exe analytics\export_dashboard_json.py 2>&1' | Tee-Object -FilePath oturum_ciktilari\WP4_3_01_export.txt
+4. Kabul (view'lar kuruldu + JSON üretildi) geçince: BLUEPRINT §H'de
+   WP4.3'ü [x] + tek satır sonuç, CLAUDE.md güncelle ve DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+WP4.4 — README v2                                              [MODEL: SONNET]
+================================================================================
+ON KOSUL : WP4.3 bitti.
+HEDEF    : README.md v2 — yeni gelen biri sistemi README'den ayaga kaldirir.
+CIKTILAR : (kod kosusu yok; README diff'i oturumda gorunur)
+BITINCE  : Fable'a "WP4.4 bitti — P4 kapandi, blueprint v4 zamani" yaz.
+
+---- PROMPT BASI (asagidaki her seyi kopyala, yeni SONNET oturumuna yapistir) --
+Fenerbahçe scouting projesinde çalışıyorsun. Bu oturumda SADECE WP4.4
+yapılacak (1 oturum = 1 WP).
+Klasör: C:\Users\akgun\Documents\Python\fenerbahce-scouting (tüm yollar buna göre).
+
+ÖNCE ŞUNLARI OKU — başka keşif yapma:
+- CLAUDE.md, BLUEPRINT.md (tamamı — özellikle §C mimari, §H final durum)
+- README.md (mevcut), KOMUTLAR.txt
+
+GÖREV: WP4.4 — README.md'yi v2 mimariye göre yeniden yaz: kurulum
+(venv, playwright, MySQL, .env), DB v2 şema özeti, pipeline aşamaları,
+haftalık cron akışı, klasör haritası, temel komutlar (KOMUTLAR.txt'e
+işaret), BLUEPRINT.md'nin anayasa olduğu notu.
+
+ÇALIŞMA ŞEKLİ:
+1. Bana SORU SORMA. README'yi yaz, bitir.
+2. Kod koşusu yok; tek kabul: yeni gelen biri README'den sistemi ayağa
+   kaldırabilir mi öz-denetimini yap (eksik adım bırakma).
+3. Bitince BLUEPRINT §H'de WP4.4'ü [x] işaretle, CLAUDE.md güncelle, DUR.
+---- PROMPT SONU ---------------------------------------------------------------
+
+
+================================================================================
+SON — P4 bitince Fable'a don: BLUEPRINT v4 (site/odeme fazi) ayri yazilacak.
+================================================================================

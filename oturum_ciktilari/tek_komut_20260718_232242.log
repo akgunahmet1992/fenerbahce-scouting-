@@ -1,0 +1,67 @@
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0, 1, 2] | limit: None ===
+
+>>> S0 atlandi (tamamlanmis ? zorlamak icin --stage S0)
+
+>>> S1 atlandi (tamamlanmis ? zorlamak icin --stage S1)
+
+>>> S2 atlandi (tamamlanmis ? zorlamak icin --stage S2)
+
+>>> S3 atlandi (tamamlanmis ? zorlamak icin --stage S3)
+
+>>> S4 atlandi (tamamlanmis ? zorlamak icin --stage S4)
+
+>>> S5 atlandi (tamamlanmis ? zorlamak icin --stage S5)
+
+>>> S6 atlandi (tamamlanmis ? zorlamak icin --stage S6)
+
+>>> S7 atlandi (tamamlanmis ? zorlamak icin --stage S7)
+
+>>> S8 atlandi (tamamlanmis ? zorlamak icin --stage S8)
+
+>>> S9 atlandi (tamamlanmis ? zorlamak icin --stage S9)
+
+>>> S10 atlandi (tamamlanmis ? zorlamak icin --stage S10)
+
+>>> S11 atlandi (tamamlanmis ? zorlamak icin --stage S11)
+
+==================================================================
+>>> S12  WP3.3 oyuncu-stil uyumu
+==================================================================
+  Fener kumesi (guncel): 4
+  yon testi: 988/1750 dogru isaret
+  StilFit_v2: 7274 oyuncu; yon testi 988/1750
+<<< S12 tamam (23 sn)
+
+==================================================================
+>>> S13  WP3.4 kazanma katkisi (senaryo)
+==================================================================
+  puan/GD egimi: 0.652
+  rapor: analytics/output/win_contribution_report.md
+<<< S13 tamam (2 sn)
+
+==================================================================
+>>> S14  WP4.1 haftalik form snapshot
+==================================================================
+  12215 oyuncu snapshot (hafta 2026-07-13)
+  12215 satir upsert (hafta 2026-07-13)
+<<< S14 tamam (74 sn)
+
+==================================================================
+>>> S15  WP4.2 scout report v2 + PDF
+==================================================================
+  elit kontrol: Rodri: yuzdelik 99 (OK)
+  elit kontrol: Kane: yuzdelik 100 (OK)
+  PDF: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_kartlar_v2.pdf
+  Excel: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_report_v2.xlsx | PDF: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_kartlar_v2.pdf | eksen: K2: K1 + lig-koprusu | elit: Rodri: yuzdelik 99 (OK); Kane: yuzdelik 100 (OK)
+<<< S15 tamam (45 sn)
+
+==================================================================
+>>> S16  WP4.3 dashboard JSON (view'lar S0'da)
+==================================================================
+  dashboard verisi: C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\output\dashboard_data.json (top_players=50)
+  JSON: C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\output\dashboard_data.json
+<<< S16 tamam (0 sn)
+
+=== BITTI (2.4 dk) ===
+Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
+Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).

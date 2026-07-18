@@ -1,0 +1,82 @@
+=== HATA RAPORU: S12 — WP3.3 oyuncu-stil uyumu ===
+zaman : 2026-07-18T22:46:29
+mod   : tam | ligler=[17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | season_backs=[0, 1, 2] | limit=None
+modul : analytics/player_fit.py
+
+--- TRACEBACK ---
+Traceback (most recent call last):
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\tek_komut.py", line 399, in main
+    ret = fn(cfg)
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\tek_komut.py", line 213, in fn
+    res = mod.run(_engine(), quick=cfg.quick) or {}
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\player_fit.py", line 45, in run
+    fener = pd.read_sql("SELECT team_id, name FROM teams_dim "
+                        "WHERE name LIKE '%Fener%'", engine)
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\pandas\io\sql.py", line 730, in read_sql
+    return pandas_sql.read_query(
+           ~~~~~~~~~~~~~~~~~~~~~^
+        sql,
+        ^^^^
+    ...<6 lines>...
+        dtype=dtype,
+        ^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\pandas\io\sql.py", line 1856, in read_query
+    result = self.execute(sql, params)
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\pandas\io\sql.py", line 1679, in execute
+    return execute_function(sql, *args)
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1781, in exec_driver_sql
+    ret = self._execute_context(
+        dialect,
+    ...<5 lines>...
+        distilled_parameters,
+    )
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2368, in _handle_dbapi_exception
+    raise exc_info[1].with_traceback(exc_info[2])
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\pymysql\cursors.py", line 157, in execute
+    query = self.mogrify(query, args)
+  File "C:\Users\akgun\Documents\Python\fenerbahce-scouting\.venv\Lib\site-packages\pymysql\cursors.py", line 135, in mogrify
+    query = query % self._escape_args(args, conn)
+            ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: must be real number, not dict
+
+
+--- OPUS/SONNET'E YAPISTIRILACAK TALIMAT ---
+Fenerbahce scouting projesi: C:\Users\akgun\Documents\Python\fenerbahce-scouting
+tek_komut.py kosusunda S12 (WP3.3 oyuncu-stil uyumu) asamasi yukaridaki traceback ile durdu.
+GOREV: analytics/player_fit.py dosyasini bu hataya gore duzelt. KURALLAR:
+- Temporal split bozulamaz: 2024->2025 ogren/tune, 2025->2026 SADECE test.
+- Hedef degisken daima dis gercek (gelecek sezon rating'i); kendi uretilen skor asla.
+- Konsol print'leri ASCII-guvenli kalir (s()/p() helper).
+- Ridge/RAPM tasarim matrisleri scipy.sparse kalir (dense'e cevirme).
+- SU DOSYALARA DOKUNMA: etl/sofascore_scraper.py, db.py, scouting/scout_report.py.
+- Alan adi hatasiysa (KeyError/bos kolon): oturum_ciktilari/alan_raporu.json'daki
+  GERCEK anahtar adlarini kullan, TAHMIN ETME.
+Duzeltince kullaniciya su komutu ver:
+  .\.venv\Scripts\python.exe tek_komut.py --stage S12

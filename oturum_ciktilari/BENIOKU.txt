@@ -1,0 +1,3 @@
+Bu klasore komut ciktilari kaydedilir (YOL_HARITASI.txt'deki Tee-Object kalibi).
+Dosya adi kalibi: WPx_y_NN_<ad>.txt — Fable denetimi bu dosyalardan yapar.
+Klasoru silme; eski WP ciktilarini istersen arsivle (tasi), adlandirmayi bozma.

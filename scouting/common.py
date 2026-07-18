@@ -67,6 +67,26 @@ def add_season_age(df: pd.DataFrame, ref_month: int = 7, ref_day: int = 1) -> pd
     return df
 
 
+# Oyuncu-seviyesi kimlik alanları (sezona göre değişmez) — tarihsel satırlara doldurulur
+IDENTITY_COLS = ["name", "short_name", "date_of_birth", "position",
+                 "detailed_positions", "country", "height_cm", "preferred_foot"]
+
+
+def backfill_identity(df: pd.DataFrame) -> pd.DataFrame:
+    """Tarihsel sezon satırları `--skip-squads` ile çekildiğinden kimlik (doğum
+    tarihi, mevki, uyruk...) NULL'dur; sadece istatistik vardır. Bu fonksiyon her
+    oyuncunun (sofascore_id) kimliği DOLU olan satırından diğer sezon satırlarına
+    kopyalar → çok-sezon analizinde (trend) yaş/mevki hesaplanabilir olur."""
+    df = df.copy()
+    have = [c for c in IDENTITY_COLS if c in df.columns]
+    for col in have:
+        # grup içinde ilk dolu değeri al, tüm satırlara yay
+        filled = df.groupby("sofascore_id")[col].transform(
+            lambda s: s.ffill().bfill())
+        df[col] = df[col].where(df[col].notna(), filled)
+    return df
+
+
 def load_players(min_minutes: int = 450, max_age: int | None = None,
                  require_attrs: bool = False, season: str = "latest",
                  derive_season_age: bool = False) -> pd.DataFrame:
@@ -134,6 +154,34 @@ def load_fenerbahce(season: str = "latest") -> pd.DataFrame:
 def pct(series: pd.Series) -> pd.Series:
     """0-100 yüzdelik dilim (grup içi kıyas)."""
     return series.rank(pct=True, na_option="keep") * 100
+
+
+# ---------------------------------------------------------------------------
+# BGP v0 — doğrulanmış kalite/tahmin ekseni (BLUEPRINT §I.1)
+# Katsayılar WP0.2'de 2024→2025 çiftinde öğrenildi, 2025→2026'da test edildi:
+# test Pearson 0.493 > ham rating 0.469 > Genel_adj 0.315 (n=3022).
+# Kaynak: analytics/salvage_composite.py + scouting/output/salvage_composite_report.md
+# Genel_adj kalite ekseni olarak EMEKLİ (WP0.1: dış gerçeği rating'ten kötü tahmin).
+BGP_COEF = {"bias": 3.5474, "rating": 0.4796, "Ilerletme": 0.0010}
+
+
+def add_bgp(df: pd.DataFrame) -> pd.DataFrame:
+    """BGP (Beklenen Gelecek Performans) v0 + mevki-içi yüzdeliği ekler.
+
+    BGP = gelecek-sezon rating tahmini (doğrulanmış). BGP_pct = spos-içi 0-100.
+    `Ilerletme` kolonu yoksa/NaN'sa katkısı nötr (50) alınır — ağırlığı zaten
+    ihmal edilebilir, eksikliği skoru bozmasın."""
+    r = pd.to_numeric(df["rating"], errors="coerce")
+    if "Ilerletme" in df.columns:
+        il = pd.to_numeric(df["Ilerletme"], errors="coerce").fillna(50.0)
+    else:
+        il = 50.0
+    df["BGP"] = BGP_COEF["bias"] + BGP_COEF["rating"] * r + BGP_COEF["Ilerletme"] * il
+    if "spos" in df.columns:
+        df["BGP_pct"] = df.groupby("spos")["BGP"].transform(pct)
+    else:
+        df["BGP_pct"] = pct(df["BGP"])
+    return df
 
 
 def per90(df: pd.DataFrame, col: str) -> pd.Series:

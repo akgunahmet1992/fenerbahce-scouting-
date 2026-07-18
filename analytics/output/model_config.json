@@ -1,0 +1,50 @@
+{
+  "karar": {
+    "sampiyon": "K2: K1 + lig-koprusu",
+    "tune_r": 0.535,
+    "test_r": 0.4825,
+    "baseline_test_r": 0.4621,
+    "gecti": true
+  },
+  "kombolar": {
+    "K1: shrunk + rakip-duzeltme": {
+      "kolonlar": [
+        "rating_shrunk",
+        "adj_rating"
+      ],
+      "agirliklar": [
+        1.783473262463678,
+        0.7830055043662673,
+        -0.037116487942357224
+      ]
+    },
+    "K2: K1 + lig-koprusu": {
+      "kolonlar": [
+        "rating_shrunk",
+        "adj_rating",
+        "bridge_rating"
+      ],
+      "agirliklar": [
+        1.8966409131522421,
+        0.7206451059089369,
+        -0.1036097211882046,
+        0.11214579238617528
+      ]
+    }
+  },
+  "kalite_ekseni": {
+    "tip": "combo",
+    "ad": "K2: K1 + lig-koprusu",
+    "kolonlar": [
+      "rating_shrunk",
+      "adj_rating",
+      "bridge_rating"
+    ],
+    "agirliklar": [
+      1.8966409131522421,
+      0.7206451059089369,
+      -0.1036097211882046,
+      0.11214579238617528
+    ]
+  }
+}

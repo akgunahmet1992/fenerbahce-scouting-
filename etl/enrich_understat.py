@@ -103,8 +103,10 @@ def main() -> None:
             safe_print("  DB'de bu lig yok (once o ligi Sofascore'dan cek). Atlaniyor.")
             continue
         try:
-            us = sd.Understat(leagues=us_league, seasons=args.season,
-                              data_dir=args.cache_dir)
+            us_kwargs = {"leagues": us_league, "seasons": args.season}
+            if args.cache_dir:  # None geçilince soccerdata mkdir(None) hatası veriyor
+                us_kwargs["data_dir"] = args.cache_dir
+            us = sd.Understat(**us_kwargs)
             stats = us.read_player_season_stats()
         except Exception as exc:  # noqa: BLE001
             safe_print(f"  Understat cekilemedi ({us_league}): {exc}")

@@ -1,0 +1,156 @@
+========================================================================
+ FENERBAHCE SCOUTING — CALISTIRMA REHBERI
+ (Guncelleme: 2026-07-13)
+========================================================================
+
+>>> YOL HARITASI: BLUEPRINT.md (projenin anayasasi — yeni oturumlar oradan baslar) <<<
+
+Bu dosya, projede CALISTIRDIGIMIZ komutlari sirayla ozetler.
+[x] = yapildi/tamam    [ ] = henuz calistirilmadi / opsiyonel
+
+Not: Tum komutlar proje klasorunde, venv aktifken calisir:
+    cd "C:\Users\akgun\Documents\Python\fenerbahce-scouting"
+    .\.venv\Scripts\python.exe <script> ...
+
+
+========================================================================
+ >>> EN KOLAY: MENU (komut ezberleme yok) <<<
+========================================================================
+    .\.venv\Scripts\python.exe fener.py
+
+Bir menu acilir; numara secersin (tum pipeline, raporlar, oyuncu ara,
+rol tarama, santrafor/wonderkid, durum...). Her sey buradan yapilir.
+
+
+========================================================================
+ >>> ALTERNATIF: TEK KOMUTLA TUM PIPELINE <<<
+========================================================================
+Tum ETL + zenginlestirme + raporlari sirayla calistirir. Ctrl-C ile
+durdurup TEKRAR calistirinca KALDIGI YERDEN devam eder (checkpoint +
+satir-satir resume).
+
+    .\.venv\Scripts\python.exe run_pipeline.py
+
+Faydali bayraklar:
+    run_pipeline.py --status      # hangi adimlar bitti goster
+    run_pipeline.py --dry-run     # ne calisacagini bas (calistirmaz)
+    run_pipeline.py --list        # tum adimlari listele
+    run_pipeline.py --full        # 3 sezon TARAMA'yi da dahil et
+    run_pipeline.py --reset       # checkpoint'i sifirla (bastan basla)
+    run_pipeline.py --only report # sadece belirli adim(lar)
+    run_pipeline.py --redo report # biten adimi yeniden calistir
+    run_pipeline.py --skip understat   # bir adimi atla
+
+Pipeline adim sirasi:
+    schema -> [--full: scrape x3] -> attributes -> understat(*) ->
+    transfermarkt -> quality -> league-strength -> composite ->
+    value-model -> potential -> yerli-report -> transfer-list -> report
+    (*) understat opsiyonel: ag-bloklu, hata verirse durmaz, gecer.
+
+
+========================================================================
+ PROJE YAPISI (nerede ne var)
+========================================================================
+    fener.py           <- MENU (buradan basla)
+    run_pipeline.py    <- tek-komut pipeline (checkpoint'li)
+    db.py, scrape_utils.py, config/, sql/
+    etl/               <- veri toplama + zenginlestirme
+    scouting/          <- AKTIF modeller + raporlar
+      scouting/legacy/ <- eski/yerini almis araclar (nadiren kullanilir)
+    scouting/output/   <- uretilen CSV / Excel / PNG ciktilar
+
+
+========================================================================
+ KURULUM (bir kez)
+========================================================================
+[x] pip install -r requirements.txt
+[x] python -m playwright install chromium
+[x] pip install soccerdata matplotlib
+[x] .env dosyasi olusturuldu (MySQL sifresi; git'e girmez)
+
+
+========================================================================
+ 1) VERITABANI SEMASI  (MySQL Workbench'te ya da schema adimi otomatik)
+========================================================================
+[x] sql/001_schema_players.sql        (players tablosu)
+[x] sql/002_add_advanced_stats.sql    (~30 gelismis alan)
+[x] sql/003_add_transfermarkt.sql     (sozlesme/deger/trend kolonlari)
+    Not: run_pipeline.py 'schema' adimi bunlari otomatik uygular.
+
+
+========================================================================
+ 2) VERI TOPLAMA (Sofascore)  — YAPILDI
+========================================================================
+[x] python etl/sofascore_scraper.py
+        # config'teki ligler, guncel sezon (25/26)
+[x] python etl/sofascore_scraper.py --leagues 39,45,215
+        # yeni ligler: Danimarka, Avusturya, Isvicre
+[x] python etl/sofascore_scraper.py --season-back 1 --skip-squads
+        # tarihsel sezon 24/25
+[x] python etl/sofascore_scraper.py --season-back 2 --skip-squads
+        # tarihsel sezon 23/24
+    Sonuc: 3 sezon x 16 lig veri.
+
+
+========================================================================
+ 3) ZENGINLESTIRME  — YAPILDI
+========================================================================
+[x] python etl/enrich_attributes.py --min-minutes 450
+        # Sofascore besgen attribute skorlari (%100 tamam, resumable)
+[x] python etl/enrich_transfermarkt.py
+        # sozlesme bitisi + piyasa degeri trendi (resumable)
+[ ] python etl/enrich_understat.py
+        # xG/xA (top-5 lig) -- AG-BLOKLU (understat.com erisilmedi).
+        # OPSIYONEL: Sofascore xG zaten var. VPN ile tekrar denenebilir.
+
+
+========================================================================
+ 4) KALITE + KALIBRASYON  — YAPILDI
+========================================================================
+[x] python etl/data_quality.py
+        # null/dup/aykiri deger raporu
+[x] python etl/league_strength.py
+        # ClubElo lig gucu katsayilari -> config/league_strength.yaml
+
+
+========================================================================
+ 5) RAPORLAR / CIKTILAR  (hepsi scouting/output/ altina yazar)
+========================================================================
+[x] python scouting/composite.py
+        # tema skorlari -> composites.csv
+[x] python scouting/scout_report.py --max-age 23 --max-value 25000000 --radar 5
+        # BIRLESIK rapor -> scout_report.xlsx + radar PNG'ler
+[x] python scouting/value_model.py --max-age 23 --max-value 25000000
+        # Deger/Moneyball -> value_model.csv
+[x] python scouting/potential.py --max-age 21
+        # potansiyel/yas-projeksiyon -> potential.csv
+[x] python scouting/yerli_u23.py
+        # yerli (Turk) U23 -> yerli_u23.xlsx
+[x] python scouting/build_transfer_list.py
+        # mevki-bazli liste -> Fener_transfer_list.xlsx
+[x] python scouting/trend.py [--max-age 23] [--min-seasons 3]
+        # 3 sezon gelisim egimi (yukselen/dusen) -> trend.csv
+
+
+========================================================================
+ 6) TALEP-BAZLI ARACLAR  (pipeline'a girmez, elle calistirilir)
+========================================================================
+[ ] python scouting/similarity.py --like "Oyuncu Adi" [--cheaper]
+        # bir oyuncuya benzer / daha ucuz alternatif bul
+[ ] python scouting/roles.py --list
+    python scouting/roles.py --role poacher --max-age 23
+        # role gore siralama (poacher, deep_playmaker, ...)
+[ ] python scouting/radar.py --player "Oyuncu" [--compare "Oyuncu2"]
+        # tek/karsilastirmali radar PNG
+[ ] python scouting/find_striker.py          # santrafor tarama
+[ ] python scouting/wonderkids.py            # genc yetenek tarama
+
+
+========================================================================
+ SIRADAKI (blueprint — henuz yapilmadi)
+========================================================================
+[ ] Gun 7  : trend/form modulu (3 sezon gelisim egimi: yukselen/dusen)
+[ ] Gun 10 : backtest (23/24 ile onerseydik 25/26'da ne oldu)
+[ ] Hafta 3: PDF scout kartlari (oyuncu basina tek sayfa)
+
+========================================================================

@@ -15,10 +15,16 @@ Kullanım (tek başına, sağlama için):
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import pandas as pd
+import yaml
 
 from common import OUTPUT_DIR, load_players, pct, per90
+
+# Lig gücü katsayısı yoksa (dosya yok / lig tabloda değil) nötr varsayılan
+DEFAULT_LEAGUE_COEF = 0.65
+LEAGUE_STRENGTH_FILE = Path(__file__).resolve().parent.parent / "config" / "league_strength.yaml"
 
 # detailed_positions ilk kodu -> spesifik mevki
 POS_MAP = {"GK":"GK","G":"GK","DL":"LB","DR":"RB","DC":"CB","DM":"DM","MC":"CM",
@@ -59,6 +65,20 @@ THEMES = {
 THEME_NAMES = list(THEMES.keys())
 # Saha oyuncusu genel skorunda kullanılan temalar (Kaleci hariç)
 FIELD_THEMES = ["Bitiricilik", "SansYaratma", "Ilerletme", "TopKoruma", "Savunma", "Hava"]
+
+
+def load_league_coeffs() -> dict[int, float]:
+    """config/league_strength.yaml → {tournament_id: coefficient}. Dosya yoksa boş."""
+    if not LEAGUE_STRENGTH_FILE.exists():
+        return {}
+    data = yaml.safe_load(LEAGUE_STRENGTH_FILE.read_text(encoding="utf-8")) or {}
+    out: dict[int, float] = {}
+    for tid, v in (data.get("leagues") or {}).items():
+        try:
+            out[int(tid)] = float(v.get("coefficient", 1.0))
+        except (TypeError, ValueError):
+            continue
+    return out
 
 
 def add_spos(df: pd.DataFrame) -> pd.DataFrame:
@@ -113,6 +133,15 @@ def add_composites(df: pd.DataFrame) -> pd.DataFrame:
     # Genel skor: kaleci ise Kaleci teması; saha oyuncusu ise saha temaları ort.
     field_mean = df[FIELD_THEMES].mean(axis=1, skipna=True)
     df["Genel"] = field_mean.where(df["spos"] != "GK", df["Kaleci"])
+
+    # Lig-gücü düzeltmesi: Süper Lig'de %90 ≠ Premier League'de %90.
+    # Genel (ham) lig-içi bağlam için korunur; Genel_adj lig-ötesi adil kıyas.
+    coeffs = load_league_coeffs()
+    if coeffs and "tournament_id" in df.columns:
+        df["lig_katsayi"] = df["tournament_id"].map(coeffs).fillna(DEFAULT_LEAGUE_COEF)
+    else:
+        df["lig_katsayi"] = 1.0  # katsayı yoksa geriye uyumlu (Genel_adj == Genel)
+    df["Genel_adj"] = df["Genel"] * df["lig_katsayi"]
     return df
 
 
@@ -129,12 +158,20 @@ def main() -> None:
     def s(t):
         print(str(t).encode("ascii", "replace").decode())
 
-    cols = ["name", "age", "spos", "team_name"] + THEME_NAMES + ["Genel"]
+    cols = (["name", "age", "spos", "team_name", "tournament_name"]
+            + THEME_NAMES + ["Genel", "lig_katsayi", "Genel_adj"])
     out = df[cols].copy()
-    num = THEME_NAMES + ["Genel"]
+    num = THEME_NAMES + ["Genel", "Genel_adj"]
     out[num] = out[num].round(0)
+    out["lig_katsayi"] = out["lig_katsayi"].round(3)
     out.to_csv(OUTPUT_DIR / "composites.csv", index=False, encoding="utf-8-sig")
     s(f"CSV: {OUTPUT_DIR / 'composites.csv'} ({len(out)} oyuncu)")
+
+    # Lig-düzeltme sağlaması: aynı ham Genel'de güçlü lig daha yüksek Genel_adj almalı
+    s("\n=== Lig-duzeltilmis Genel (Genel_adj) — ilk 15 ===")
+    for r in df.sort_values("Genel_adj", ascending=False).head(15).itertuples(index=False):
+        s(f"  {r.Genel_adj:.0f} (ham {r.Genel:.0f} x{r.lig_katsayi:.2f}) | "
+          f"{r.name} ({r.spos}) {r.team_name} [{r.tournament_name}]")
 
     # Sağlama: golcüde Bitiricilik, stoperde Savunma, kalecide Kaleci üstte olmalı
     for theme in ["Bitiricilik", "Savunma", "Kaleci"]:

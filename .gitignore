@@ -5,3 +5,14 @@ __pycache__/
 *.pyc
 reports/output/
 scouting/output/
+.pipeline_state.json
+
+# --- buyuk kosu (tek_komut.py) uretilen ciktilar + gurultu ---
+analytics/output/     # shrink/RAPM/kapi_karari vb. (yeniden uretilebilir)
+oturum_ciktilari/     # kosu loglari, HATA_S*.txt, alan_raporu.json
+exports/
+_arsiv/               # temizlik.py arsivi (yereldir)
+tek_komut_state.json  # asama checkpoint'i (yerel duruma ozel)
+*.xlsx                # uretilen Excel raporlari
+*.pdf                 # uretilen PDF scout kartlari
+.DS_Store

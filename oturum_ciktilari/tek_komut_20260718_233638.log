@@ -1,0 +1,269 @@
+>>> Tam kurulum tamamlanmis -> GUNCELLEME MODU: son 8 gunun maclari (delta) + tum analitik/rapor tazeleme (S12B/S14B dahil)
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0] | limit: None ===
+
+==================================================================
+>>> S0  ortam + paketler + sema
+==================================================================
+  [002_add_advanced_stats.sql] kolon(lar) zaten var, atlanıyor.
+  [003_add_transfermarkt.sql] kolon(lar) zaten var, atlanıyor.
+  [011_matches_patch.sql] kolon(lar) zaten var, atlanıyor.
+  [011_matches_patch.sql] kolon(lar) zaten var, atlanıyor.
+  [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  ortam tamam: paketler + DB baglantisi + sema (010+011+012)
+<<< S0 tamam (1 sn)
+
+==================================================================
+>>> S2  mac cekimi (lig x sezon, checkpoint'li)
+==================================================================
+    sezon 26/27 (id=96668) bos/baslamamis - geciliyor
+  lig 17 sezon 25/26 (id=76986)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97268) bos/baslamamis - geciliyor
+  lig 8 sezon 25/26 (id=77559)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=95836) bos/baslamamis - geciliyor
+  lig 23 sezon 25/26 (id=76457)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97464) bos/baslamamis - geciliyor
+  lig 35 sezon 25/26 (id=77333)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96127) bos/baslamamis - geciliyor
+  lig 34 sezon 25/26 (id=77356)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97436) bos/baslamamis - geciliyor
+  lig 238 sezon 25/26 (id=77806)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96143) bos/baslamamis - geciliyor
+  lig 37 sezon 25/26 (id=77012)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=98080) bos/baslamamis - geciliyor
+  lig 52 sezon 25/26 (id=77805)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96616) bos/baslamamis - geciliyor
+  lig 38 sezon 25/26 (id=77040)
+    30 event listelendi; 0 mac detay bekliyor
+  lig 325 sezon 2026 (id=87678)
+    60 event listelendi; 0 mac detay bekliyor
+  lig 155 sezon 2026 (id=87913)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97037) bos/baslamamis - geciliyor
+  lig 18 sezon 25/26 (id=77347)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96658) bos/baslamamis - geciliyor
+  lig 36 sezon 25/26 (id=77128)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=95785) bos/baslamamis - geciliyor
+  lig 39 sezon 25/26 (id=76491)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=97043) bos/baslamamis - geciliyor
+  lig 45 sezon 25/26 (id=77382)
+    30 event listelendi; 0 mac detay bekliyor
+    sezon 26/27 (id=96589) bos/baslamamis - geciliyor
+  lig 215 sezon 25/26 (id=77152)
+    30 event listelendi; 0 mac detay bekliyor
+
+  --- CEKIM OZETI ---
+  lig   17 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig    8 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   23 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   35 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   34 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig  238 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   37 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   52 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   38 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig  325 sb0   2026: event=  60 islenen=   0 hata=0
+  lig  155 sb0   2026: event=  30 islenen=   0 hata=0
+  lig   18 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   36 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   39 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig   45 sb0  25/26: event=  30 islenen=   0 hata=0
+  lig  215 sb0  25/26: event=  30 islenen=   0 hata=0
+<<< S2 tamam (167 sn)
+
+==================================================================
+>>> S3  veri kalite kontrolleri
+==================================================================
+
+=== MAC TABLOLARI ===
+  satirlar: {'matches': 15273, 'team_matches': 30120, 'player_matches': 465175, 'incidents': 249320}
+  bitmis mac: 15079 | detay bekleyen: lineups=0 stats=0 incidents=0
+  mac basina oyuncu: min=24 ort=30.9 max=36
+  player_matches rating NULL orani: %2.0
+  kapsama (bitmis mac, lig x sezon):
+                                    lig sezon  mac
+Austrian Bundesliga, Championship Round 23/24  195
+Austrian Bundesliga, Championship Round 24/25  195
+Austrian Bundesliga, Championship Round 25/26  195
+                     Brasileir?o Betano  2024  380
+                     Brasileir?o Betano  2025  380
+                     Brasileir?o Betano  2026  179
+                             Bundesliga 23/24  308
+                             Bundesliga 24/25  308
+                             Bundesliga 25/26  308
+                           Championship 23/24  557
+                           Championship 24/25  557
+                           Championship 25/26  557
+     Danish Superliga, Relegation round 23/24  193
+     Danish Superliga, Relegation round 24/25  193
+     Danish Superliga, Relegation round 25/26  193
+                                 LaLiga 23/24  380
+                                 LaLiga 24/25  380
+                                 LaLiga 25/26  380
+                  Liga Portugal Betclic 23/24  308
+                  Liga Portugal Betclic 24/25  308
+                  Liga Portugal Betclic 25/26  308
+   Liga Profesional de F?tbol, Apertura  2025  510
+   Liga Profesional de F?tbol, Apertura  2026  255
+                                Ligue 1 23/24  310
+                                Ligue 1 24/25  310
+                                Ligue 1 25/26  309
+                         Premier League 23/24  380
+                         Premier League 24/25  380
+                         Premier League 25/26  380
+ Pro League, Conference League Playoffs 23/24  320
+ Pro League, Conference League Playoffs 24/25  320
+ Pro League, Conference League Playoffs 25/26  321
+ Scottish Premiership, Relegation Round 23/24  234
+ Scottish Premiership, Relegation Round 24/25  234
+ Scottish Premiership, Relegation Round 25/26  234
+                                Serie A 23/24  380
+                                Serie A 24/25  380
+                                Serie A 25/26  380
+ Swiss Super League, Championship Round 23/24  230
+ Swiss Super League, Championship Round 24/25  230
+ Swiss Super League, Championship Round 25/26  230
+                     Trendyol S?per Lig 23/24  379
+                     Trendyol S?per Lig 24/25  342
+                     Trendyol S?per Lig 25/26  306
+             VriendenLoterij Eredivisie 23/24  321
+             VriendenLoterij Eredivisie 24/25  321
+             VriendenLoterij Eredivisie 25/26  321
+<<< S3 tamam (2 sn)
+
+==================================================================
+>>> S4  WP2.1 empirical-Bayes shrink
+==================================================================
+  k=8; TEST shrunk r=0.4299 vs ham r=0.3862 (n=5209)
+  k=8 | rapor: analytics/output/shrunk_report.md
+<<< S4 tamam (23 sn)
+
+==================================================================
+>>> S5  WP2.2 lig koprusu (ridge)
+==================================================================
+  alpha=1: val(2025) MSE=0.2955
+  alpha=10: val(2025) MSE=0.2906
+  alpha=100: val(2025) MSE=0.2956
+  alpha=1000: val(2025) MSE=0.3001
+  ClubElo karsilastirmasi: yaml sekli taninamadi, atlandi
+  alpha=10, kopru oyuncusu=2113
+<<< S5 tamam (21 sn)
+
+==================================================================
+>>> S6  WP2.3 rakip duzeltme + form
+==================================================================
+  katsayilar: sabit=7.934 rakip=-0.144 ev=0.100
+  rapor: analytics/output/opponent_adjust_report.md
+<<< S6 tamam (19 sn)
+
+==================================================================
+>>> S7  WP2.4 yas egrileri
+==================================================================
+  zirveler: {'DEF': -1.1, 'FWD': 2.4, 'GK': None, 'MID': 10.8}
+  zirveler: {'DEF': -1.1, 'FWD': 2.4, 'GK': None, 'MID': 10.8}
+<<< S7 tamam (21 sn)
+
+==================================================================
+>>> S8  WP2.5 RAPM
+==================================================================
+  28990 segment (4272 mac)
+  alpha=100: yari-orneklem r=0.365 (n=206)
+  alpha=1000: yari-orneklem r=0.383 (n=206)
+  alpha=10000: yari-orneklem r=0.382 (n=206)
+  ! stabilite 0.383 <= 0.5 ? RAPM ham; rapor yine yazildi
+  alpha=1000 stabilite=0.383 (HAM ? dikkat)
+<<< S8 tamam (34 sn)
+
+==================================================================
+>>> S9  WP2.6 KAPI validate_v2
+==================================================================
+  KAPI: GECTI (sampiyon: K2: K1 + lig-koprusu)
+  karar: analytics/output/kapi_karari.md
+<<< S9 tamam (23 sn)
+
+==================================================================
+>>> S10  WP3.1 Poisson takim modeli
+==================================================================
+  TOPLAM test log-loss: model 1.0223 vs baseline 1.0766 -> GECTI
+  TOPLAM test log-loss: model 1.0223 vs baseline 1.0766 -> GECTI
+<<< S10 tamam (5 sn)
+
+==================================================================
+>>> S11  WP3.2 takim stil kumeleri
+==================================================================
+  k=4: silhouette=0.145
+  k=5: silhouette=0.152
+  k=6: silhouette=0.135
+  k=5 silhouette=0.152 ? rapor: analytics/output/team_style_report.md
+<<< S11 tamam (1 sn)
+
+==================================================================
+>>> S12  WP3.3 oyuncu-stil uyumu
+==================================================================
+  Fener kumesi (guncel): 4
+  yon testi: 988/1750 dogru isaret
+  StilFit_v2: 7274 oyuncu; yon testi 988/1750
+<<< S12 tamam (24 sn)
+
+==================================================================
+>>> S12B  v2.1 FM rol profilleri (betimsel)
+==================================================================
+  3537 oyuncuya rol profili atandi
+  3537 oyuncu ? rapor: analytics/output/roles_fm_report.md
+<<< S12B tamam (4 sn)
+
+==================================================================
+>>> S13  WP3.4 kazanma katkisi (senaryo)
+==================================================================
+  puan/GD egimi: 0.652
+  rapor: analytics/output/win_contribution_report.md
+<<< S13 tamam (1 sn)
+
+==================================================================
+>>> S14  WP4.1 haftalik form snapshot
+==================================================================
+  12215 oyuncu snapshot (hafta 2026-07-13)
+  12215 satir upsert (hafta 2026-07-13)
+<<< S14 tamam (47 sn)
+
+==================================================================
+>>> S14B  v2.1 FIFA-tarzi rating tarihcesi
+==================================================================
+  5785 oyuncu rating100 kaydedildi (hafta 2026-07-13)
+  5785 oyuncu, hafta 2026-07-13 ? rapor: analytics/output/rating_tracker_report.md
+<<< S14B tamam (0 sn)
+
+==================================================================
+>>> S15  WP4.2 scout report v2 + PDF
+==================================================================
+  elit kontrol: Rodri: yuzdelik 99 (OK)
+  elit kontrol: Kane: yuzdelik 100 (OK)
+  PDF: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_kartlar_v2.pdf
+  Excel: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_report_v2.xlsx | PDF: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_kartlar_v2.pdf | eksen: K2: K1 + lig-koprusu | elit: Rodri: yuzdelik 99 (OK); Kane: yuzdelik 100 (OK)
+<<< S15 tamam (24 sn)
+
+==================================================================
+>>> S16  WP4.3 dashboard JSON (view'lar S0'da)
+==================================================================
+  dashboard verisi: C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\output\dashboard_data.json (top_players=50)
+  JSON: C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\output\dashboard_data.json
+<<< S16 tamam (0 sn)
+
+=== BITTI (7.0 dk) ===
+Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
+Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).

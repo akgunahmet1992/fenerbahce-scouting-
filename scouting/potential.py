@@ -22,17 +22,44 @@ from common import OUTPUT_DIR, load_players
 from composite import add_composites, add_spos
 
 PEAK_AGE = 26
-GAIN_PER_YEAR = 2.2   # yıl başına ham puan kazancı (yetenekle ölçeklenir)
+GAIN_PER_YEAR = 2.0   # yıl başına ham puan kazancı (yetenekle ölçeklenir)
+# Backtest bulgusu (Gün 10): tek-yıllık trendi ileri taşımak tahmini BOZUYOR
+# (ortalamaya dönüş). Doğru yaklaşım: mevcut skoru mevki ortalamasına doğru büz.
+SHRINK = 0.65         # 1-yıllık kalıcılık (naif Pearson ~0.65); aşırı skorlar geriler
 
 
 def add_potential(df: pd.DataFrame) -> pd.DataFrame:
-    cur = pd.to_numeric(df["Genel"], errors="coerce")
+    """Mean-reversion tabanlı potansiyel (Backtest Gün 10 ile kalibre edildi).
+
+    1) MEAN-REVERSION: mevcut lig-düzeltilmiş skor, mevki ortalamasına doğru
+       büzülür (regressed = ort + SHRINK*(skor-ort)). Aşırı yüksek skorlar kısmen
+       şanstır → geriler; aşırı düşük → kalkar. Bu, "gelecek sezon" için naif
+       skordan daha kalibre bir 'gerçek seviye' tahminidir.
+    2) YAŞ EĞRİSİ: genç oyuncuya makul bir gelişim payı eklenir (zirve ~26).
+    Trend ekstrapolasyonu SKORA KATILMAZ — backtest zarar verdiğini kanıtladı;
+    trend yalnızca scout_report'ta açıklayıcı kolon olarak kalır.
+    """
+    # Taban: DOĞRULANMIŞ eksen BGP_pct (v1.5; Genel_adj emekli — WP0.1/0.2).
+    if "BGP_pct" not in df.columns:
+        from common import add_bgp  # noqa: PLC0415
+        df = add_bgp(df)
+    cur = pd.to_numeric(df["BGP_pct"], errors="coerce")
+    df["_cur"] = cur
+    if "spos" in df.columns:
+        pos_mean = df.groupby("spos")["_cur"].transform("mean")
+    else:
+        pos_mean = pd.Series(cur.mean(), index=df.index)
+    pos_mean = pos_mean.fillna(cur.mean())
+    regressed = pos_mean + SHRINK * (cur - pos_mean)   # ortalamaya dönüş
+
     years = (PEAK_AGE - df["age"]).clip(lower=0, upper=8)
-    talent_w = 0.4 + 0.6 * (cur / 100)
-    uplift = years * GAIN_PER_YEAR * talent_w
-    df["potential"] = np.minimum(100.0, cur + uplift)
+    talent_w = 0.4 + 0.6 * (regressed / 100)
+    age_uplift = years * GAIN_PER_YEAR * talent_w
+
+    df["potential"] = np.clip(regressed + age_uplift, 0, 100)
     df["ceiling_gain"] = df["potential"] - cur
-    df["high_ceiling"] = (df["age"] <= 21) & (cur >= 60) & (df["potential"] >= 78)
+    df["high_ceiling"] = (df["age"] <= 21) & (cur >= 55) & (df["potential"] >= 70)
+    df.drop(columns=["_cur"], inplace=True)
     return df
 
 
@@ -58,11 +85,12 @@ def main() -> None:
     for i, r in enumerate(ranked.head(args.top).itertuples(index=False), 1):
         mv = f"{r.market_value_eur/1e6:.1f}M" if pd.notna(r.market_value_eur) else "?"
         star = " *TAVAN" if r.high_ceiling else ""
-        s(f"{i:2d}. {r.potential:.0f} (bugun {r.Genel:.0f}, +{r.ceiling_gain:.0f}) | "
+        s(f"{i:2d}. {r.potential:.0f} (bugun {r.BGP_pct:.0f}, +{r.ceiling_gain:.0f}) | "
           f"{r.name} ({int(r.age)}) {r.spos} | {r.team_name} | {mv}{star}")
 
     out_cols = ["name", "age", "spos", "team_name", "tournament_name", "rating",
-                "Genel", "potential", "ceiling_gain", "high_ceiling", "market_value_eur"]
+                "BGP", "BGP_pct", "potential", "ceiling_gain", "high_ceiling",
+                "market_value_eur"]
     ranked[out_cols].to_csv(OUTPUT_DIR / "potential.csv", index=False, encoding="utf-8-sig")
     s(f"\nCSV: {OUTPUT_DIR / 'potential.csv'}")
     s("Not: Tavan tahmini yas egrisi + mevcut performans proxy'sidir, kesin degildir.")
