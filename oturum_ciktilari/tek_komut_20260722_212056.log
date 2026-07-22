@@ -1,0 +1,12 @@
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0, 1, 2] | limit: None ===
+
+==================================================================
+>>> S9  WP2.6 KAPI validate_v2
+==================================================================
+  KAPI: GECTI (sampiyon: K2: K1 + lig-koprusu) GA=[+0.0073,+0.0173]
+  karar: analytics/output/kapi_karari.md
+<<< S9 tamam (21 sn)
+
+=== BITTI (0.4 dk) ===
+Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
+Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).

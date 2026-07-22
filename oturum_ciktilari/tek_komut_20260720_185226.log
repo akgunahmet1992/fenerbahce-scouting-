@@ -14,6 +14,9 @@
   [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
   [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
   [013_rating_history.sql] kolon(lar) zaten var, atlanıyor.
+  [014_speed_cols.sql] kolon(lar) zaten var, atlanıyor.
+  [014_speed_cols.sql] kolon(lar) zaten var, atlanıyor.
+  [014_speed_cols.sql] kolon(lar) zaten var, atlanıyor.
   ortam tamam: paketler + DB baglantisi + sema (010+011+012)
 <<< S0 tamam (1 sn)
 
@@ -84,7 +87,7 @@
   lig   39 sb0  25/26: event=  30 islenen=   0 hata=0
   lig   45 sb0  25/26: event=  30 islenen=   0 hata=0
   lig  215 sb0  25/26: event=  30 islenen=   0 hata=0
-<<< S2 tamam (167 sn)
+<<< S2 tamam (178 sn)
 
 ==================================================================
 >>> S3  veri kalite kontrolleri
@@ -144,14 +147,14 @@ Austrian Bundesliga, Championship Round 25/26  195
              VriendenLoterij Eredivisie 23/24  321
              VriendenLoterij Eredivisie 24/25  321
              VriendenLoterij Eredivisie 25/26  321
-<<< S3 tamam (2 sn)
+<<< S3 tamam (3 sn)
 
 ==================================================================
 >>> S4  WP2.1 empirical-Bayes shrink
 ==================================================================
   k=8; TEST shrunk r=0.4299 vs ham r=0.3862 (n=5209)
   k=8 | rapor: analytics/output/shrunk_report.md
-<<< S4 tamam (23 sn)
+<<< S4 tamam (19 sn)
 
 ==================================================================
 >>> S5  WP2.2 lig koprusu (ridge)
@@ -162,7 +165,7 @@ Austrian Bundesliga, Championship Round 25/26  195
   alpha=1000: val(2025) MSE=0.3001
   ClubElo karsilastirmasi: yaml sekli taninamadi, atlandi
   alpha=10, kopru oyuncusu=2113
-<<< S5 tamam (21 sn)
+<<< S5 tamam (23 sn)
 
 ==================================================================
 >>> S6  WP2.3 rakip duzeltme + form
@@ -176,7 +179,7 @@ Austrian Bundesliga, Championship Round 25/26  195
 ==================================================================
   zirveler: {'DEF': -1.1, 'FWD': 2.4, 'GK': None, 'MID': 10.8}
   zirveler: {'DEF': -1.1, 'FWD': 2.4, 'GK': None, 'MID': 10.8}
-<<< S7 tamam (21 sn)
+<<< S7 tamam (18 sn)
 
 ==================================================================
 >>> S8  WP2.5 RAPM
@@ -187,21 +190,21 @@ Austrian Bundesliga, Championship Round 25/26  195
   alpha=10000: yari-orneklem r=0.382 (n=206)
   ! stabilite 0.383 <= 0.5 ? RAPM ham; rapor yine yazildi
   alpha=1000 stabilite=0.383 (HAM ? dikkat)
-<<< S8 tamam (34 sn)
+<<< S8 tamam (30 sn)
 
 ==================================================================
 >>> S9  WP2.6 KAPI validate_v2
 ==================================================================
   KAPI: GECTI (sampiyon: K2: K1 + lig-koprusu)
   karar: analytics/output/kapi_karari.md
-<<< S9 tamam (23 sn)
+<<< S9 tamam (22 sn)
 
 ==================================================================
 >>> S10  WP3.1 Poisson takim modeli
 ==================================================================
   TOPLAM test log-loss: model 1.0223 vs baseline 1.0766 -> GECTI
   TOPLAM test log-loss: model 1.0223 vs baseline 1.0766 -> GECTI
-<<< S10 tamam (5 sn)
+<<< S10 tamam (7 sn)
 
 ==================================================================
 >>> S11  WP3.2 takim stil kumeleri
@@ -218,7 +221,7 @@ Austrian Bundesliga, Championship Round 25/26  195
   Fener kumesi (guncel): 4
   yon testi: 988/1750 dogru isaret
   StilFit_v2: 7274 oyuncu; yon testi 988/1750
-<<< S12 tamam (24 sn)
+<<< S12 tamam (26 sn)
 
 ==================================================================
 >>> S12B  v2.1 FM rol profilleri (betimsel)
@@ -228,6 +231,13 @@ Austrian Bundesliga, Championship Round 25/26  195
 <<< S12B tamam (4 sn)
 
 ==================================================================
+>>> S12C  v2.3 FM attributes 1-100 (betimsel)
+==================================================================
+  3537 oyuncuya attribute paneli uretildi
+  3537 oyuncu ? rapor: analytics/output/attributes_fm_report.md
+<<< S12C tamam (2 sn)
+
+==================================================================
 >>> S13  WP3.4 kazanma katkisi (senaryo)
 ==================================================================
   puan/GD egimi: 0.652
@@ -235,17 +245,24 @@ Austrian Bundesliga, Championship Round 25/26  195
 <<< S13 tamam (1 sn)
 
 ==================================================================
+>>> S13B  v2.2 gelebilirlik filtresi (betimsel)
+==================================================================
+  3852/5785 oyuncu GELEBILIR isaretlendi
+  3852 gelebilir ? rapor: analytics/output/ulasilabilirlik_report.md
+<<< S13B tamam (7 sn)
+
+==================================================================
 >>> S14  WP4.1 haftalik form snapshot
 ==================================================================
-  12215 oyuncu snapshot (hafta 2026-07-13)
-  12215 satir upsert (hafta 2026-07-13)
-<<< S14 tamam (47 sn)
+  12215 oyuncu snapshot (hafta 2026-07-20)
+  12215 satir upsert (hafta 2026-07-20)
+<<< S14 tamam (50 sn)
 
 ==================================================================
 >>> S14B  v2.1 FIFA-tarzi rating tarihcesi
 ==================================================================
-  5785 oyuncu rating100 kaydedildi (hafta 2026-07-13)
-  5785 oyuncu, hafta 2026-07-13 ? rapor: analytics/output/rating_tracker_report.md
+  5785 oyuncu rating100 kaydedildi (hafta 2026-07-20)
+  5785 oyuncu, hafta 2026-07-20 ? rapor: analytics/output/rating_tracker_report.md
 <<< S14B tamam (0 sn)
 
 ==================================================================
@@ -253,17 +270,19 @@ Austrian Bundesliga, Championship Round 25/26  195
 ==================================================================
   elit kontrol: Rodri: yuzdelik 99 (OK)
   elit kontrol: Kane: yuzdelik 100 (OK)
+  GELEBILIR: 3886 oyuncu (Excel 'GELEBILIRLER' sayfasi; PDF kartlar bu havuzdan)
   PDF: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_kartlar_v2.pdf
   Excel: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_report_v2.xlsx | PDF: C:\Users\akgun\Documents\Python\fenerbahce-scouting\scouting\output\scout_kartlar_v2.pdf | eksen: K2: K1 + lig-koprusu | elit: Rodri: yuzdelik 99 (OK); Kane: yuzdelik 100 (OK)
-<<< S15 tamam (24 sn)
+<<< S15 tamam (34 sn)
 
 ==================================================================
 >>> S16  WP4.3 dashboard JSON (view'lar S0'da)
 ==================================================================
+  foto: 63/63 hazir (+0 yeni indirildi; cache: cache/fotolar/)
   dashboard verisi: C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\output\dashboard_data.json (top_players=50)
   JSON: C:\Users\akgun\Documents\Python\fenerbahce-scouting\analytics\output\dashboard_data.json
 <<< S16 tamam (0 sn)
 
-=== BITTI (7.0 dk) ===
+=== BITTI (7.4 dk) ===
 Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
 Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).

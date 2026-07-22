@@ -38,7 +38,7 @@ def run(engine, quick: bool = False) -> dict:
     for k in K_GRID:
         tmp = ps.copy()
         tmp["rating_shrunk"] = shrunk(k)
-        tune = panel.season_pairs(tmp, min_dk=90).get(2024)
+        tune = panel.season_pairs(tmp, min_dk=90, hedef_min_dk=900).get(2024)
         if tune is None or len(tune) < 30:
             sonuc.append((k, float("nan"), 0))
             continue
@@ -57,7 +57,7 @@ def run(engine, quick: bool = False) -> dict:
         lines.append(f"- k={k}: r={r:.4f} (n={n})" if r == r else f"- k={k}: yetersiz cift")
     lines.append(f"\n**secilen k = {best_k}**\n")
 
-    test = panel.season_pairs(ps, min_dk=90).get(2025)
+    test = panel.season_pairs(ps, min_dk=90, hedef_min_dk=900).get(2025)
     if test is not None and len(test) >= 30:
         r_s, n_s = panel.pearson(test["rating_shrunk"], test["hedef"])
         r_raw, _ = panel.pearson(test["rating_dk"], test["hedef"])

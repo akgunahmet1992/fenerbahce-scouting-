@@ -22,8 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analytics import panel  # noqa: E402
 from scouting.common import season_end_year  # noqa: E402
 
-ALPHA_GRID = (100.0, 1000.0, 10000.0)
-MIN_DK_RAPOR = 900
+ALPHA_GRID = (1000.0, 3000.0, 10000.0, 30000.0)
+MIN_DK_RAPOR = 900    # top-30 goz kontrolu esigi
+MIN_DK_METRIK = 600   # metrik (feature) esigi — 2 sezonluk havuzda toplam dakika
 GOL_TIPLERI = ("goal", "penalty", "own_goal")
 KIRMIZI = ("red_card", "yellow_red")
 
@@ -168,18 +169,31 @@ def run(engine, quick: bool = False) -> dict:
     for t in stab_txt:
         panel.s(f"  {t}")
 
-    # sezon-bazli RAPM (validate_v2 metrigi) + havuz RAPM (rapor/S13)
-    out = []
-    for se, g in seg.groupby("season_end"):
+    # KAYAN 2-SEZON HAVUZU (2026-07-20): tek sezonluk fit orneklemi olduruyordu
+    # (KAPI'da tune n=1 idi). Her season_end icin o sezon + onceki sezonun
+    # segmentleri birlikte fit edilir; metrik buyuk season_end'e yazilir.
+    out, havuz_log = [], []
+    sezonlar = sorted(int(x) for x in seg["season_end"].dropna().unique())
+    for se in sezonlar:
+        g = seg[seg["season_end"].isin([se - 1, se])]
+        havuz_log.append(f"  {se}: {len(g)} segment ({g['match_id'].nunique()} mac)")
+        if len(g) < (50 if quick else 200):
+            continue
         r = _fit(g, best_alpha, gks)
         mins = _player_minutes(g)
         for pid, val in r.items():
-            out.append({"player_id": int(pid), "season_end": int(se),
+            out.append({"player_id": int(pid), "season_end": se,
                         "rapm90": float(val), "rapm_dk": mins.get(pid, 0.0)})
     m_rapm = pd.DataFrame(out)
-    # raporlama esigi: dk<900 tahmine girer ama metrik dosyasinda isaretlenir
-    m_rapm.loc[m_rapm["rapm_dk"] < MIN_DK_RAPOR, "rapm90"] = np.nan
+    if m_rapm.empty:
+        return {"ok": True, "skipped": True, "not": "hicbir sezonda yeterli segment yok"}
+    # metrik esigi: az-dakikali gurultu feature'a girmesin
+    m_rapm.loc[m_rapm["rapm_dk"] < MIN_DK_METRIK, "rapm90"] = np.nan
     panel.save_metric("rapm", m_rapm[["player_id", "season_end", "rapm90"]])
+    for se in sezonlar:
+        n_ok = int(m_rapm[(m_rapm["season_end"] == se)
+                          & m_rapm["rapm90"].notna()].shape[0])
+        panel.s(f"  sezon {se}: {n_ok} oyuncuda RAPM (dk>={MIN_DK_METRIK})")
 
     havuz = _fit(seg, best_alpha, gks)
     mins = _player_minutes(seg)
@@ -190,7 +204,9 @@ def run(engine, quick: bool = False) -> dict:
     lines = ["# WP2.5 RAPM raporu", "",
              f"alpha={best_alpha:g} | yari-orneklem stabilite r={best_stab:.3f} "
              f"(esik 0.5; altindaysa metrik HAM — kapiya girse de supheyle bak)",
-             "", "Stabilite taramasi:"] + [f"- {t}" for t in stab_txt] + \
+             "", f"Fit yontemi: KAYAN 2-SEZON havuzu (metrik esigi {MIN_DK_METRIK} dk).",
+             "Havuz buyuklukleri:"] + havuz_log + \
+            ["", "Stabilite taramasi:"] + [f"- {t}" for t in stab_txt] + \
             ["", f"TOP-30 (havuz, dk>={MIN_DK_RAPOR} — goz kontrolu: bilinen "
                  "yildizlar ustte mi?):"]
     for p_, v in top:

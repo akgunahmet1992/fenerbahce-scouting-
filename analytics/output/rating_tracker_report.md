@@ -1,4 +1,26 @@
-# v2.1 rating tarihcesi — hafta 2026-07-13
+# v2.1 rating tarihcesi — hafta 2026-07-20
 eksen: K2: K1 + lig-koprusu | 5785 oyuncu | olcek: yuzdelik 0->45, 100->93 | EMA 0.8/0.2
 
-Ilk hafta — delta 0; hareket sonraki haftalik kosuda gorunur.
+## Yukselenler (top 10)
+- Ledjan Sahitaj: 57.2 (+0.00)
+- Ümit Akdağ: 81.2 (+0.00)
+- Jordan Ayew: 55.6 (+0.00)
+- Pedro: 79.6 (+0.00)
+- Casper Højer: 57.6 (+0.00)
+- Bruno Fuchs: 81.6 (+0.00)
+- Arthur Zagre: 57.9 (+0.00)
+- Pedro Porro: 81.9 (+0.00)
+- Oluwaseun Adewumi: 52.7 (+0.00)
+- Robert Glatzel: 76.7 (+0.00)
+
+## Dusenler (top 10)
+- Arouna Sangante: 80.8 (-0.00)
+- Fredrik Jensen: 56.8 (-0.00)
+- Ismaïla Sarr: 82.4 (-0.00)
+- Florián Monzón: 58.4 (-0.00)
+- Pablo Marí: 56.4 (-0.00)
+- Thomas Kristensen: 80.4 (-0.00)
+- Cheick Keita: 56.1 (-0.00)
+- Jimmy Dunne: 80.1 (-0.00)
+- Lukas Hinterseer: 61.3 (-0.00)
+- Alex Luna: 85.3 (-0.00)

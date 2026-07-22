@@ -1,5 +1,5 @@
 {
-  "zaman": "2026-07-18T23:39:25",
+  "zaman": "2026-07-20T18:55:25",
   "aciklama": "kolon=null olan anahtarlar haritada yok (bilgi); 'haritada_var_ama_hic_gorulmedi' icindeki ADAY'lar muhtemelen yanlis adlandirilmis -> PM_STAT_MAP/TM_KEY_MAP duzelt",
   "takim_anahtarlari": {},
   "oyuncu_anahtarlari": {},
@@ -38,7 +38,10 @@
       "aerialWon",
       "ballRecovery",
       "totalCross",
-      "wonContest"
+      "wonContest",
+      "topSpeed",
+      "kilometersCovered",
+      "numberOfSprints"
     ]
   }
 }

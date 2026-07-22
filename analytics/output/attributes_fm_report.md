@@ -1,0 +1,45 @@
+# v2.3 FM-tarzi ATTRIBUTES (1-100 = mevki-ici yuzdelik; BETIMSEL)
+
+olcek: 1-100, FM karsiligi = puan/5 | min dk: 900 | oyuncu: 3537
+
+## Erling Haaland (F)
+- Top_Guvenligi: 99  (FM 20)
+- Sut_Hacmi: 97  (FM 19)
+- Ikili_Mucadele: 97  (FM 19)
+- Bitiricilik: 92  (FM 18)
+- SS_Hucum: 87  (FM 17)
+- Hava_Topu: 83  (FM 17)
+- SS_Taktik: 78  (FM 16)
+- SS_Teknik: 67  (FM 13)
+- SS_Yaraticilik: 54  (FM 11)
+- Dribling: 50  (FM 10)
+- Vizyon_SansYaratma: 50  (FM 10)
+- SS_Savunma: 36  (FM 7)
+- Top_Kapma: 20  (FM 4)
+- Orta: 16  (FM 3)
+- Pas: 10  (FM 2)
+- Uzun_Pas: 7  (FM 1)
+- Presleme_Kazanim: 6  (FM 1)
+
+## Rodri: panelde yok
+
+## Virgil van Dijk (D)
+- Ikili_Mucadele: 100  (FM 20)
+- Hava_Topu: 99  (FM 20)
+- Bitiricilik: 96  (FM 19)
+- Pas: 95  (FM 19)
+- Uzun_Pas: 84  (FM 17)
+- SS_Taktik: 77  (FM 15)
+- Sut_Hacmi: 76  (FM 15)
+- SS_Savunma: 74  (FM 15)
+- Top_Guvenligi: 69  (FM 14)
+- Dribling: 55  (FM 11)
+- SS_Teknik: 51  (FM 10)
+- SS_Yaraticilik: 47  (FM 9)
+- SS_Hucum: 42  (FM 8)
+- Vizyon_SansYaratma: 31  (FM 6)
+- Orta: 7  (FM 1)
+- Presleme_Kazanim: 6  (FM 1)
+- Top_Kapma: 2  (FM 1)
+
+## Kane: panelde yok

@@ -74,6 +74,10 @@ PM_STAT_MAP = {
     "ballRecovery": "ball_recovery",              # doğrulandı (n=48031)
     "totalCross": "total_crosses",                # doğrulandı (n=24179)
     "wonContest": "dribbles_won",                 # doğrulandı (n=18361)
+    # --- v2.3 hız/kondisyon (sql/014; envanterde doğrulandı, n=31907) ---
+    "topSpeed": "top_speed",
+    "kilometersCovered": "km_covered",
+    "numberOfSprints": "sprint_sayisi",
 }
 
 # /statistics (takım seviyesi, period="ALL") key -> team_matches kolonu.

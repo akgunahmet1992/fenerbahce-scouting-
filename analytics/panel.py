@@ -100,15 +100,21 @@ def add_age(ps: pd.DataFrame) -> pd.DataFrame:
     return ps
 
 
-def season_pairs(ps: pd.DataFrame, min_dk: int = MIN_DK) -> dict:
+def season_pairs(ps: pd.DataFrame, min_dk: int = MIN_DK,
+                 hedef_min_dk: int = None) -> dict:
     """t -> DataFrame(t sezonunun feature'ları + 'hedef' = t+1 rating_dk).
-    Kullanım: pairs[2024] = öğrenme/tuning çifti, pairs[2025] = TEST çifti."""
-    a = ps[ps["dk"] >= min_dk]
+    Kullanım: pairs[2024] = öğrenme/tuning çifti, pairs[2025] = TEST çifti.
+    hedef_min_dk: HEDEF sezonda min dakika (None → min_dk). Yarım/devam eden
+    sezonlar hedefi kirletmesin diye ayrı eşik (BR/ARJ 2026 gürültüsü)."""
+    hedef_min_dk = min_dk if hedef_min_dk is None else hedef_min_dk
+    cur_pool = ps[ps["dk"] >= min_dk]
+    hed_pool = ps[ps["dk"] >= hedef_min_dk]
     out: dict = {}
-    for t in sorted(x for x in a["season_end"].dropna().unique()):
-        cur = a[a["season_end"] == t]
-        nxt = a.loc[a["season_end"] == t + 1, ["player_id", "rating_dk"]]
-        nxt = nxt.rename(columns={"rating_dk": "hedef"})
+    for t in sorted(x for x in cur_pool["season_end"].dropna().unique()):
+        cur = cur_pool[cur_pool["season_end"] == t]
+        nxt = hed_pool.loc[hed_pool["season_end"] == t + 1,
+                           ["player_id", "rating_dk"]].rename(
+            columns={"rating_dk": "hedef"})
         m = cur.merge(nxt, on="player_id", how="inner")
         if len(m):
             out[int(t)] = m
@@ -132,10 +138,17 @@ def yetersiz(n: int, esik: int, ad: str) -> bool:
 
 
 def load_v1(engine) -> pd.DataFrame:
-    """v1 `players` tablosundan sezon rating + piyasa değeri (baseline'lar için)."""
+    """v1 `players` tablosundan sezon rating + piyasa değerleri.
+
+    İKİ AYRI MV kolonu (karıştırma!):
+    - `mv`      : GÜNCEL piyasa değeri — yalnız GÖSTERİM için (rapor/pano).
+                  Tahmin özelliği olarak kullanılırsa SIZINTI olur (2026 bilgisi).
+    - `mv_hist` : Transfermarkt "1 yıl önceki değer" — sızıntısız tarihsel proxy;
+                  KAPI'daki MV baseline'ı bunu kullanır (2025 özellik yılı için doğru).
+    """
     q = ("SELECT sofascore_id AS player_id, season_label, MAX(rating) v1_rating, "
-         "MAX(market_value_eur) mv FROM players "
-         "GROUP BY sofascore_id, season_label")
+         "MAX(market_value_eur) mv, MAX(tm_value_1y_ago_eur) mv_hist "
+         "FROM players GROUP BY sofascore_id, season_label")
     df = pd.read_sql(q, engine)
     df["season_end"] = df["season_label"].map(season_end_year)
-    return df[["player_id", "season_end", "v1_rating", "mv"]]
+    return df[["player_id", "season_end", "v1_rating", "mv", "mv_hist"]]

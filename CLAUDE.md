@@ -26,27 +26,43 @@ MySQL `fenerbahce` DB + Playwright scraper + istatistiksel modeller.
 SADECE `BLUEPRINT.md` (§H durum çizelgesi + aktif WP'nin tanımı) ve aktif WP'nin
 dosya listesi. Repo gezme, `players` şemasını yeniden keşfetme YOK.
 
-## Güncel durum (2026-07-15)
+## Güncel durum (2026-07-20) — PROJE TAMAMLANDI
 
-- **P0 bitti:** BGP v0 doğrulandı (test Pearson 0.493 > baseline 0.469, n=3022).
-  v1.5 "dürüst çekirdek" canlı: rapor ekseni `BGP_pct` (StilUyum/uydurma
-  konsensüs raporlardan çıkarıldı — dosyalar silinmedi).
-- **P1 aktif:** WP1.1 `sql/010_matches_schema.sql` yazıldı (DB'ye henüz
-  uygulanmadı — ilk `apply_schema()` koşusunda kurulur). WP1.2 probe TAMAMLANDI
-  (alan haritası aşağıda + `etl/probe_match_output.md`). **Sıradaki: WP1.3
-  `etl/match_scraper.py`.**
-- **Oturum akışı (2026-07-16'dan itibaren): `tek_komut.py`** — P1→P4'ü aşama
-  aşama (S0-S16) koşan orkestra; runbook `BUYUK_PLAN.md`. Aşama hatası →
-  `oturum_ciktilari\HATA_S*.txt` içindeki hazır talimat Opus/Sonnet'e
-  yapıştırılır. Kapı kararı + §H işaretleme + cron + dashboard Fable'da.
-  (`YOL_HARITASI.txt` eski akış — emekli, silinmedi.)
+- **Tüm iş paketleri bitti (P0-P4 + v2.1-v2.4).** Sistem artık bakım/otonom
+  modda: haftalık cron (Windows Task Scheduler, Pzt 06:00) veriyi güncelliyor,
+  modeli yeniden koşturuyor, panoyu tazeliyor. Kalan aktif iş YOK — yalnız
+  v3 backlog fikirleri (BLUEPRINT §H sonu: RAPM veri birikimi, yaş eğrisi
+  4. sezon verisi, veri kaynağı keşfi).
+- **Kalite ekseni (final): K2** (shrunk + rakip-düzeltme + lig-köprüsü),
+  GA'lı (bootstrap %95 güven aralığı) + parsimoni + histerezis korumalı.
+  Son doğrulama: test r 0.4902 > ham rating baseline 0.4763 (n=3235, temiz
+  test seti — hedef sezonda min 900 dk). Fark GA [+0.0073, +0.0173] →
+  istatistiksel olarak anlamlı. Detay: `analytics/output/kapi_karari.md`,
+  BLUEPRINT §H/WP2.6.
+- **P1-P4 veri/altyapı:** 15.038 maç / 458k oyuncu-maç DB'de. v2.1-2.3 ekleri
+  canlı: FIFA rating100, FM rolleri, attributes (1-100), GELEBILIRLER filtresi.
+  v2.4: taktik tahtası + oyuncu fotoğrafları (63/63) + ≤30 yaş filtresi
+  panoda yayında. README v2 (WP4.4) yazıldı. Transfermarkt sözleşme
+  zenginleştirmesi koşuldu (283 yeni eşleşme).
+- **Satış/ürünleştirme hedefi RESMEN İPTAL edildi** (veri lisansı riski) —
+  proje kişisel araç + portföy olarak kapandı. Site/ödeme fikirleri §G'de
+  bağlam olarak duruyor, iş DEĞİL.
+- **Oturum akışı: `tek_komut.py`** — P1→P4'ü aşama aşama (S0-S16) koşan
+  orkestra; runbook `BUYUK_PLAN.md`. Aşama hatası → `oturum_ciktilari\
+  HATA_S*.txt` içindeki hazır talimat Opus/Sonnet'e yapıştırılır. Yeni bir
+  oturum açılırsa: BLUEPRINT.md §H'yi oku, tamamlandı durumunu doğrula,
+  v3 backlog dışında iş üretme. (`YOL_HARITASI.txt` eski akış — emekli,
+  silinmedi.)
 
 ## Dosya haritası (çekirdek)
 
 - `db.py` — engine + `apply_schema()` (sql/*.sql'i sırayla, idempotent uygular)
 - `etl/sofascore_scraper.py` — `_launch`, `fetch_json`, `list_seasons` (Cloudflare
   bypass; yeni scraper'lar bunları REUSE eder)
-- `etl/probe_match_endpoints.py` + `etl/probe_match_output.md` — WP1.2 probe + raporu
+- `etl/probe_match_output.md` — WP1.2 alan haritası raporu (probe script'i işi
+  bitince `_arsiv/20260722/` altına taşındı; rapor kalıcı referans)
+- `tek_komut.py` + `BUYUK_PLAN.md` — orkestra + runbook (günlük kullanım burası)
+- `dashboard/pano_uret.py` + `pano_template.html` — FB·SCOUT panosu üretimi
 - `sql/010_matches_schema.sql` — DB v2 yıldız şema (3 dim + 4 fact)
 - `scouting/common.py` — `load_players`, `add_bgp`, `pct`, `backfill_identity`
 - `analytics/validate_v1.py` — doğrulama çerçevesi (temporal split deseni)

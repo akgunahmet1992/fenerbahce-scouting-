@@ -1,0 +1,23 @@
+FB-SCOUT PANO
+=============
+
+Bu klasor Fenerbahce scouting panosunun tasinabilir surumudur.
+Butun veri pano.html dosyasinin icine gomuludur - internet gerekmez.
+
+NASIL ACILIR
+------------
+- "Pano Baslat.bat" dosyasina cift tikla. Pano varsayilan tarayicinda acilir.
+  (Python kuruluysa localhost sunucusuyla, degilse dogrudan dosyadan.)
+- Kapatmak icin: "Pano Durdur.bat" (ya da tarayici sekmesini kapat).
+
+Alternatif: pano.html dosyasina cift tiklayarak da acabilirsin.
+
+SEKMELER
+--------
+- Taktik Tahtasi : gelebilir (<=30 yas) havuzundan modelin dizdigi ilk 11;
+                   oyuncuya tikla -> "neden bu oyuncu" aciklamasi.
+- Transfer Hedefleri, Top 50, Fenerbahce Formu, Takim Stilleri, Son Maclar.
+
+NOT: Amblem stilize edilmis sari-lacivert bir semboldur (resmi kulup
+armasi degildir). Veriler halka acik istatistik kaynaklarindandir;
+rating ve gelebilirlik puanlari betimsel modellerdir, kesin hukum degildir.

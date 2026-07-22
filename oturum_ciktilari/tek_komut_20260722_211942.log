@@ -1,0 +1,20 @@
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0, 1, 2] | limit: None ===
+
+==================================================================
+>>> S8  WP2.5 RAPM
+==================================================================
+  28990 segment (4272 mac)
+  alpha=1000: yari-orneklem r=0.383 (n=206)
+  alpha=3000: yari-orneklem r=0.382 (n=206)
+  alpha=10000: yari-orneklem r=0.382 (n=206)
+  alpha=30000: yari-orneklem r=0.382 (n=206)
+  sezon 2024: 13 oyuncuda RAPM (dk>=600)
+  sezon 2025: 684 oyuncuda RAPM (dk>=600)
+  sezon 2026: 3441 oyuncuda RAPM (dk>=600)
+  ! stabilite 0.383 <= 0.5 ? RAPM ham; rapor yine yazildi
+  alpha=1000 stabilite=0.383 (HAM ? dikkat)
+<<< S8 tamam (35 sn)
+
+=== BITTI (0.6 dk) ===
+Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
+Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).

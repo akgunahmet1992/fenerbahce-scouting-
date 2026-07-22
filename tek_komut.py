@@ -43,7 +43,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "oturum_ciktilari"
 STATE_FILE = ROOT / "tek_komut_state.json"
-HAFTALIK_ASAMALAR = ["S0", "S2", "S3", "S6", "S12B", "S14", "S14B", "S15", "S16"]
+HAFTALIK_ASAMALAR = ["S0", "S2", "S3", "S6", "S12B", "S12C", "S13B",
+                     "S14", "S14B", "S15", "S16"]
 
 
 def p(t="") -> None:
@@ -260,7 +261,9 @@ STAGES = [
     ("S11", "WP3.2 takim stil kumeleri", _mod("analytics.team_style")),
     ("S12", "WP3.3 oyuncu-stil uyumu", _mod("analytics.player_fit")),
     ("S12B", "v2.1 FM rol profilleri (betimsel)", _mod_soft("analytics.roles_fm")),
+    ("S12C", "v2.3 FM attributes 1-100 (betimsel)", _mod_soft("analytics.attributes_fm")),
     ("S13", "WP3.4 kazanma katkisi (senaryo)", _mod("analytics.win_contribution")),
+    ("S13B", "v2.2 gelebilirlik filtresi (betimsel)", _mod_soft("analytics.ulasilabilirlik")),
     ("S14", "WP4.1 haftalik form snapshot", _mod("analytics.week_form")),
     ("S14B", "v2.1 FIFA-tarzi rating tarihcesi", _mod_soft("analytics.rating_tracker")),
     ("S15", "WP4.2 scout report v2 + PDF", _mod("scouting.scout_report_v2")),
@@ -275,7 +278,9 @@ MODUL_MAP = {
     "S8": "analytics/rapm.py", "S9": "analytics/validate_v2.py",
     "S10": "analytics/team_model.py", "S11": "analytics/team_style.py",
     "S12": "analytics/player_fit.py", "S12B": "analytics/roles_fm.py",
+    "S12C": "analytics/attributes_fm.py",
     "S13": "analytics/win_contribution.py",
+    "S13B": "analytics/ulasilabilirlik.py",
     "S14": "analytics/week_form.py", "S14B": "analytics/rating_tracker.py",
     "S15": "scouting/scout_report_v2.py",
     "S16": "analytics/export_dashboard_json.py",
@@ -399,7 +404,7 @@ def main() -> None:
     forced: set = set()
     # TEK KOMUT felsefesi: tam kurulum bittiyse ciplak komut GUNCELLEME kosusudur
     # (delta cekim + TUM analitik/rapor tazeleme, v2.1 S12B/S14B dahil).
-    core_ids = [s_ for s_, _, _ in STAGES if not s_.endswith("B")]
+    core_ids = [s_ for s_, _, _ in STAGES if len(s_) <= 3]  # S12B/S12C/S13B/S14B haric
     if (mode == "tam" and not args.stage and not args.from_stage
             and all(s_ in done for s_ in core_ids)):
         if not cfg.since:

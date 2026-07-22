@@ -1,0 +1,12 @@
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0, 1, 2] | limit: None ===
+
+==================================================================
+>>> S4  WP2.1 empirical-Bayes shrink
+==================================================================
+  k=5; TEST shrunk r=0.4723 vs ham r=0.4403 (n=3450)
+  k=5 | rapor: analytics/output/shrunk_report.md
+<<< S4 tamam (55 sn)
+
+=== BITTI (0.9 dk) ===
+Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
+Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).

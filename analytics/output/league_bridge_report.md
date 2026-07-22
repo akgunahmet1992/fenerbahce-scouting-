@@ -2,7 +2,10 @@
 
 alpha=10 | ev avantaji=+0.093 | 2+ ligde oynayan (kopru) oyuncu = 2113
 
-Lig etkileri (merkezlenmis, yuksek = guclu lig):
+Lig etkileri = RATING SISMESI (merkezlenmis).
+NEGATIF = ayni oyuncu burada daha DUSUK rating aliyor = ZOR/guclu lig.
+bridge_rating = rating - lig_etkisi (guclu lig oyuncusu yukari duzeltilir).
+
 - lig 38: +0.057
 - lig 39: +0.055
 - lig 37: +0.055
@@ -20,4 +23,4 @@ Lig etkileri (merkezlenmis, yuksek = guclu lig):
 - lig 155: -0.056
 - lig 17: -0.099
 
-ClubElo karsilastirmasi: yaml sekli taninamadi, atlandi
+ClubElo Spearman rho = -0.565 (n=16) — BEKLENEN (guclu ligde yuksek rating almak zor)

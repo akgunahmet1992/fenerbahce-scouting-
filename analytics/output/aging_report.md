@@ -1,6 +1,6 @@
 # WP2.4 yas egrisi raporu (oyuncu-ici delta metodu)
 
-## DEF: zirve yas ~ -1.1
+## DEF: gecersiz fit (zirve band disi/bukey degil)
 yas kovasi ort delta (n):
   19: -0.027 (n=36)
   20: -0.039 (n=84)
@@ -20,7 +20,7 @@ yas kovasi ort delta (n):
   34: -0.087 (n=55)
   35: -0.105 (n=34)
 
-## FWD: zirve yas ~ 2.4
+## FWD: gecersiz fit (zirve band disi/bukey degil)
 yas kovasi ort delta (n):
   19: -0.049 (n=34)
   20: -0.009 (n=63)
@@ -39,7 +39,7 @@ yas kovasi ort delta (n):
   33: -0.152 (n=40)
   34: -0.117 (n=31)
 
-## GK: iceri bukey degil
+## GK: gecersiz fit (zirve band disi/bukey degil)
 yas kovasi ort delta (n):
   22: -0.109 (n=23)
   23: -0.092 (n=26)
@@ -55,7 +55,7 @@ yas kovasi ort delta (n):
   33: -0.089 (n=27)
   34: -0.015 (n=24)
 
-## MID: zirve yas ~ 10.8
+## MID: gecersiz fit (zirve band disi/bukey degil)
 yas kovasi ort delta (n):
   18: -0.115 (n=20)
   19: -0.006 (n=74)
@@ -76,4 +76,5 @@ yas kovasi ort delta (n):
   34: -0.078 (n=44)
   35: -0.115 (n=27)
 
-UYARI: zirve 22-30 bandi disinda: ['DEF', 'FWD', 'MID'] — literatur ~24-28; veri buyuyunce tekrar bak, gerekirse Opus/Sonnet'e incelet.
+KARANTINA: hicbir mevki grubunda gecerli zirve (18-38 bandi) bulunamadi -> yas_exp_delta TAMAMEN NaN yazildi.
+Sebep genellikle: devam eden yarim sezonlar / az ardisik cift.

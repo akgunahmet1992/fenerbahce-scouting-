@@ -43,23 +43,27 @@ def _clubelo_map() -> dict | None:
     except Exception:  # noqa: BLE001
         return None
     ce: dict = {}
-    if isinstance(raw, dict):
-        items = raw.get("leagues") if isinstance(raw.get("leagues"), list) else None
-        if items:
-            for lg in items:
-                if not isinstance(lg, dict):
-                    continue
-                tid = lg.get("tournament_id")
-                val = lg.get("coefficient", lg.get("katsayi", lg.get("strength")))
-                if tid is not None and isinstance(val, (int, float)):
+    lig = raw.get("leagues") if isinstance(raw, dict) else None
+    # GERCEK sema: leagues: {8: {coefficient: 0.906, elo_avg: ...}, 17: {...}}
+    if isinstance(lig, dict):
+        for tid, v in lig.items():
+            val = None
+            if isinstance(v, dict):
+                val = v.get("coefficient", v.get("elo_avg",
+                            v.get("katsayi", v.get("strength"))))
+            elif isinstance(v, (int, float)):
+                val = v
+            if isinstance(val, (int, float)):
+                try:
                     ce[int(tid)] = float(val)
-        else:
-            for k, v in raw.items():
-                if isinstance(v, (int, float)):
-                    try:
-                        ce[int(k)] = float(v)
-                    except (TypeError, ValueError):
-                        continue
+                except (TypeError, ValueError):
+                    continue
+    elif isinstance(lig, list):  # eski liste sema (geriye donuk)
+        for l in lig:
+            if isinstance(l, dict) and l.get("tournament_id") is not None:
+                val = l.get("coefficient", l.get("katsayi", l.get("strength")))
+                if isinstance(val, (int, float)):
+                    ce[int(l["tournament_id"])] = float(val)
     return ce or None
 
 
@@ -104,6 +108,13 @@ def run(engine, quick: bool = False) -> dict:
     ev_avantaj = float(final.coef_[-1])
     n_bridge = int((d.groupby("player_id")["tournament_id"].nunique() >= 2).sum())
 
+    # ISARET KONVANSIYONU (2026-07-20 dogrulandi, DEGISTIRME):
+    # Katsayi "lig gucu" DEGIL, RATING SISMESI olcer: ayni oyuncu guclu ligde
+    # DAHA DUSUK Sofascore rating'i alir -> guclu lig NEGATIF katsayi alir
+    # (olcum: PL -0.099, Serie A -0.051 ... Belcika/Danimarka/Eredivisie +0.055).
+    # bridge_rating = rating - lig_eff oldugundan guclu lig oyuncusu DOGRU
+    # sekilde YUKARI duzeltilir. Bu yuzden ClubElo ile NEGATIF korelasyon
+    # BEKLENEN sonuctur; pozitif cikarsa isaret ters demektir.
     spearman_txt = "ClubElo karsilastirmasi: yaml sekli taninamadi, atlandi"
     ce = _clubelo_map()
     if ce:
@@ -111,8 +122,11 @@ def run(engine, quick: bool = False) -> dict:
             pd.Series(ce, name="clubelo"), how="inner").dropna()
         if len(both) >= 4:
             rho = float(both["bridge"].rank().corr(both["clubelo"].rank()))
+            yorum = ("BEKLENEN (guclu ligde yuksek rating almak zor)" if rho < -0.2
+                     else "TERS ISARET — incele!" if rho > 0.2
+                     else "zayif iliski (n kucuk olabilir)")
             spearman_txt = (f"ClubElo Spearman rho = {rho:.3f} (n={len(both)}) — "
-                            f"POZITIF olmali; negatifse Opus/Sonnet'e incelet")
+                            f"{yorum}")
 
     with engine.begin() as conn:
         for tid, val in lig_eff.items():
@@ -127,7 +141,10 @@ def run(engine, quick: bool = False) -> dict:
     lines = ["# WP2.2 league_bridge raporu", "",
              f"alpha={best_alpha:g} | ev avantaji={ev_avantaj:+.3f} | "
              f"2+ ligde oynayan (kopru) oyuncu = {n_bridge}", "",
-             "Lig etkileri (merkezlenmis, yuksek = guclu lig):"]
+             "Lig etkileri = RATING SISMESI (merkezlenmis).",
+             "NEGATIF = ayni oyuncu burada daha DUSUK rating aliyor = ZOR/guclu lig.",
+             "bridge_rating = rating - lig_etkisi (guclu lig oyuncusu yukari duzeltilir).",
+             ""]
     for tid, val in lig_eff.sort_values(ascending=False).items():
         lines.append(f"- lig {tid}: {val:+.3f}")
     lines += ["", spearman_txt]

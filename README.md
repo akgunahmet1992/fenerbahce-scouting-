@@ -1,19 +1,46 @@
-# Fenerbahçe Scouting — Sofascore Oyuncu Veritabanı
+# FB·SCOUT — Fenerbahçe Scouting Sistemi
 
-Sofascore'un gerçek-dünya performans verisini (rating, xG, xA, gol, asist, key
-pass, top kapma, dribbling, kurtarış, hava topu vb. ~37 istatistik + kimlik,
-mevki, yaş, boy, ayak, piyasa değeri) yerel MySQL'de **tek bir `players`
-tablosuna** çeken proje. Fenerbahçe için kadro analizi ve transfer taraması
-yapmak üzere temiz, sorgulanabilir bir oyuncu veritabanı sağlar.
+Sofascore maç verisinden beslenen, kendi kendini bir **doğrulama kapısından**
+geçirmiş bir scouting/transfer analiz sistemi. Sistem, 16 lig ve 3 sezona
+yayılan **15.038 maç**, **465.175 oyuncu-maç kaydı** ve **249.320 olay**
+(gol/asist/kart/değişiklik) üzerinden oyuncu kalitesini ölçer, haftalık
+formu izler ve Fenerbahçe için transfer adayı üretir.
 
-## Neden Sofascore (FM26 değil)?
+## Ne üretir
 
-Proje başta Football Manager 2026 verisiyle planlandı; ancak FM26 verisini
-almak Sports Interactive'in "Editor" aracını gerektiriyor (oyunun ham `.dat`/
-`.fmf` dosyaları proprietary/binary, doğrudan okunamaz) ve o araç elde yoktu.
-Bu yüzden **gerçek maç verisi** veren Sofascore'a geçildi. FBref ve
-Transfermarkt'ın düz istekleri Cloudflare ile 403'lendiğinden, veri **gerçek
-bir tarayıcı (Playwright/Chromium)** ile çekiliyor.
+| Çıktı | Açıklama |
+|---|---|
+| Excel raporu (3 sayfa) | `Tum_Liste` (tüm oyuncular), `GELEBILIRLER` (Fener'e gelebilir filtresi), `Attributes` (FM tarzı 1-100 panel) |
+| PDF scout kartları | Radar grafiği + haftalık form grafiği, marka bantlı profesyonel düzen |
+| FB·SCOUT web panosu | Taktik tahtası, transfer hedefleri, Top 50, Fener formu, takım stilleri |
+| Haftalık rating | FIFA tarzı 0-100 ölçek + haftadan haftaya ↑/↓ değişim (EMA yumuşatmalı) |
+| Rol profilleri + attribute'lar | FM tarzı rol etiketleri (ball-playing defender, DLP, poacher...) ve ölçülebilir attribute'lar (Bitiricilik, Pas, Hava Topu... 1-100) |
+
+## Model ve doğrulama
+
+Bu proje bir sıralama sistemi değil, kendini **sürekli sınayan** bir modeldir.
+
+**Kural:** her model, 2025 verisiyle 2026'yı tahmin etme sınavına girer.
+Doğrulama daima *temporal split* iledir (geçmişte öğren, gelecekte test et)
+ve hedef daima **dış gerçek** (bir sonraki sezonun dakika-ağırlıklı Sofascore
+rating'i) — modelin kendi ürettiği bir skor asla hedef olamaz. Ham Sofascore
+rating'ini geçemeyen hiçbir model gemiye binmez.
+
+**Sonuç:** şampiyon **K2** (shrink + rakip-düzeltme + lig-köprüsü, 3 bileşen):
+
+| Model | Test r (n=3235) |
+|---|---|
+| BASELINE — ham Sofascore rating | 0.4763 |
+| **K2 (şampiyon)** | **0.4902** |
+
+Fark, %95 bootstrap güven aralığında **[+0.0073, +0.0173]** — alt sınır
+sıfırın üzerinde olduğundan **istatistiksel olarak anlamlı**.
+
+Kapıyı üç mekanizma korur:
+- **PARSİMONİ** — eşdeğer performansta en az bileşenli model kazanır.
+- **BOOTSTRAP GA** (güven aralığı) — fark anlamlı değilse kapıdan geçilmez.
+- **HİSTEREZİS** — haftalık koşuda küçük bir iyileşme yüzünden şampiyon ekseni
+  zıplamaz; yeni aday, önceki şampiyonu belirgin farkla geçmeli.
 
 ## Kurulum
 
@@ -26,90 +53,102 @@ copy .env.example .env
 ```
 
 `.env` dosyasını kendi MySQL bilgilerinle doldur (`DB_HOST`, `DB_PORT`,
-`DB_USER`, `DB_PASSWORD`, `DB_NAME`). Veritabanı yoksa scraper otomatik
-oluşturur; `players` tablosu da ilk çalıştırmada `apply_schema()` ile otomatik
-kurulur.
+`DB_USER`, `DB_PASSWORD`, `DB_NAME`). **Şifre asla repoya girmez** —
+`.env` `.gitignore`'dadır, yalnız `.env.example` (şifresiz şablon) izlenir.
 
 ## Kullanım
 
-Tek komut: Sofascore'dan çekip `players` tablosuna yazar.
-
+**Kurulum koşusu / güncelleme modu (tek komut):**
 ```powershell
-# config/sofascore_leagues.yaml'daki aktif ligler (varsayılan: Süper Lig)
-.\.venv\Scripts\python.exe etl\sofascore_scraper.py
+.\.venv\Scripts\python.exe tek_komut.py
+```
+Kurulum daha bitmediyse tam koşuyu (16 lig × 3 sezon, aşama aşama, kesilirse
+kaldığı yerden) başlatır. Kurulum bittikten sonra çıplak komut otomatik
+**GÜNCELLEME modudur** — son 8 günün maçlarını çeker ve tüm analitiği
+(rating/rol/attribute dahil) tazeler.
 
-# ya da doğrudan lig id'leriyle (config'i yok sayar):
-.\.venv\Scripts\python.exe etl\sofascore_scraper.py --leagues 52,17,8,23,35,34
-
-# belirli sezon:            --season 77805
-# görünür tarayıcı (debug): --headful
-# sadece istatistik (hızlı, kimlik/piyasa değeri gelmez): --skip-squads
+**Aşamaları listele:**
+```powershell
+.\.venv\Scripts\python.exe tek_komut.py --liste
 ```
 
-Her lig için: lig-sezon istatistikleri (oynamış oyuncular) + takım kadroları
-(oynamamış yedek/genç dahil kimlik) birleştirilip **oyuncu başına tek satır**
-olarak `players`'a yazılır. Lig adı API'den alınır. Bir ligin hatası
-diğerlerini durdurmaz (her lig `try/except` ile sarılı). Tekrar çalıştırmak
-güvenli — `(sofascore_id, tournament_id, season_id)` üzerinden upsert eder.
-
-### Lig id'leri nereden bulunur?
-
-Sofascore'da ligin sayfasını aç, URL'nin sonundaki sayı `tournament_id`'dir
-(ör. `.../super-lig/52` → 52). Yaygın id'ler `config/sofascore_leagues.yaml`
-içinde hazır (yorumlu) duruyor.
-
-## Veritabanı: tek tablo `players`
-
-Bir satır = bir oyuncunun bir ligdeki bir sezonu. Şema:
-`sql/001_schema_players.sql`. Öne çıkan kolonlar:
-
-- **Kimlik**: `sofascore_id`, `name`, `position` (G/D/M/F), `detailed_positions`,
-  `date_of_birth`, `age`, `height_cm`, `preferred_foot`, `country`,
-  `market_value_eur`, `profile_url`
-- **Bağlam**: `team_name`, `tournament_name`, `season_label`
-- **Performans**: `rating`, `goals`, `assists`, `expected_goals`,
-  `expected_assists`, `minutes_played`, `key_passes`, `tackles`,
-  `interceptions`, `successful_dribbles`, `saves`, `goals_prevented`,
-  `aerial_duels_won`, ... (~37 stat)
-
-Örnek sorgular:
-
-```sql
--- Lig başına oyuncu sayısı
-SELECT tournament_name, COUNT(*) FROM players GROUP BY tournament_name;
-
--- 500+ dakika oynamışlar, rating'e göre en iyi 20
-SELECT name, position, age, team_name, rating, goals, assists, market_value_eur
-FROM players WHERE minutes_played >= 500 ORDER BY rating DESC LIMIT 20;
-
--- Genç + verimli orta saha adayları (bütçe dostu)
-SELECT name, age, team_name, rating, key_passes, expected_assists, market_value_eur
-FROM players
-WHERE position='M' AND age <= 23 AND minutes_played >= 900
-ORDER BY rating DESC;
+**Tek bir aşamayı zorla çalıştır:**
+```powershell
+.\.venv\Scripts\python.exe tek_komut.py --stage S9
 ```
 
-## Doğrulama
-
-```sql
-SHOW TABLES;                                   -- sadece: players
-SELECT COUNT(*) FROM players;                  -- toplam oyuncu-lig-sezon satırı
-SELECT tournament_name, COUNT(*) FROM players GROUP BY tournament_name;
+**Hızlı uçtan uca test** (Süper Lig, ~30 maç, kod hatalarını ucuza yakalar):
+```powershell
+.\.venv\Scripts\python.exe tek_komut.py --quick
 ```
-Süper Lig için beklenen: ~748 satır (569 oynamış + kadrolardan yedekler).
-Sağlama: `ORDER BY rating DESC` ilk sıradaki oyuncu Sofascore'un kendi
-sıralamasıyla örtüşmeli (ör. 25/26 Süper Lig'de Orkun Kökçü ~7.55).
 
-## Proje durumu ve gelecek iş
+**Pano üretimi ve başlatma:**
+```powershell
+python dashboard/pano_uret.py
+```
+sonra `dashboard/Pano Baslat.bat` dosyasını çalıştır.
 
-**Tamamlanan (veri katmanı):** `etl/sofascore_scraper.py` + tek `players`
-tablosu — çalışıyor ve doğrulandı.
+**Paylaşım paketi:** `FB-SCOUT-Pano.zip` — `pano.html` + `Baslat`/`Durdur`
+`.bat` dosyaları + `OKU.txt` içerir; alıcı bilgisayarda Python gerekmez.
 
-**Gelecek iş (analiz katmanı — şu an PASİF):** `models/` (Model 1/2/3,
-`compare_models.py`), `reports/` (`squad_analysis.py`,
-`transfer_shortlist.py`), `etl/match_players.py`, `etl/fetch_real_world.py`,
-`etl/load_fm_export.py`, `etl/scraper.py`, `fm_attributes.py`,
-`config/weights_*.yaml` ve ilgili `tests/` dosyaları **eski FM26 tasarımından
-kalmadır ve şu an çalışmaz** (kaldırılan `fm_players`/`real_world_stats`
-tablolarına bağlılar). Repoda referans olarak duruyorlar; oyuncu sıralama/
-öneri modelleri ileride Sofascore statlarına göre yeniden kurulacak.
+**Temizlik** (kullanılmayan eski dosyaları arşivler, silmez):
+```powershell
+python temizlik.py            # dry-run, sadece liste
+python temizlik.py --uygula   # _arsiv/<tarih>/ altına TAŞIR
+```
+
+## Otomasyon
+
+Windows Görev Zamanlayıcı'da **"FenerbahceScouting-Haftalik"** adıyla kayıtlı
+bir görev var: her pazartesi 06:00'da, PC o an kapalıysa açılınca çalışır
+(`StartWhenAvailable`). Görevi yeniden kurmak gerekirse komut `BUYUK_PLAN.md`
+içinde yer alır.
+
+## Klasör haritası
+
+| Klasör/Dosya | İçerik |
+|---|---|
+| `etl/` | Veri çekimi (Sofascore scraper, maç scraper) |
+| `analytics/` | Modeller (shrink, lig-köprüsü, rakip-düzeltme, RAPM, rating, roller, attribute'lar) + çıktılar |
+| `scouting/` | Scout raporları (Excel, PDF) |
+| `dashboard/` | FB·SCOUT web panosu üretimi |
+| `sql/` | Veritabanı şeması |
+| `config/` | Lig/ağırlık yapılandırmaları |
+| `tek_komut.py` | Tüm aşamaları (S0-S16) sırayla koşan orkestra betiği |
+| `BLUEPRINT.md` | Proje anayasası — mimari, iş paketleri, durum çizelgesi |
+| `BUYUK_PLAN.md` | Kullanıcı runbook'u — komut sırası ve sorun giderme |
+
+## Dürüst sınırlar
+
+Bu sistemin ne yapamadığını gizlemiyoruz:
+
+- **RAPM (saha etkisi) HAM:** yarı-örneklem stabilitesi 0.383, kapı eşiği
+  0.5'in altında — kapıya giremedi. Kök sebep veri kaynaklı: Sofascore eski
+  maçların ilk-11/yedek ayrımını arşivden siliyor — bu veri 23/24 sezonunda
+  maçların yalnız %1'inde, 24/25'te %12'sinde, 25/26'da %68'inde mevcut.
+  Haftalık veri biriktikçe düzelecek.
+- **Yaş eğrisi KARANTİNADA:** 3 sezonluk veri, oyuncu-içi (within-player)
+  delta hesaplamak için yetersiz; zirve yaş tahmini [18,38] makul bandının
+  dışına çıktığında özellik NaN'a çekiliyor — bozuk bir özellik kapıdan
+  içeri asla girmez.
+- **Piyasa değeri baseline'ı zayıf** (test r 0.1717) ve kısmi kapsamlı
+  (n=619) — Transfermarkt eşleşmesi tüm oyuncularda yok. Güncel piyasa
+  değeri bir tahmin özelliği olarak **kullanılmaz** (sızıntı olurdu);
+  bunun yerine "1 yıl önceki değer" kullanılır.
+- **StilFit (takım stiline uyum) yön testi %56** — rastgeleden (%50) iyi
+  ama zayıf bir sinyal; kalite eksenine girmez, yalnızca betimsel yan bilgi
+  olarak sunulur.
+- **Tek veri kaynağı riski:** sistemin tamamı Sofascore'a bağlı; API veya
+  bot-koruması değişirse boru hattı durur. Ayrıca hedef değişken de
+  Sofascore'un kendi rating'i — üçüncü bir tarafın kara-kutu görüşünü
+  tahmin ediyoruz, mutlak bir "gerçek" değil.
+- **Kazanç mütevazı:** ham rating'e karşı yalnızca +0.014 korelasyon
+  iyileşmesi. Sistemin asıl değeri istatistiksel kazançtan çok ürün
+  katmanındadır: filtreler, roller, gelebilirlik puanı, sunum.
+
+## Lisans / kullanım notu
+
+Kişisel ve eğitim amaçlı bir projedir. Veriler halka açık istatistik
+kaynaklarından (Sofascore) derlenmiştir; ticari kullanım için uygun veri
+lisansı gerekir. Pano amblemi stilize bir semboldür, resmi kulüp arması
+değildir.

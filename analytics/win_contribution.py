@@ -132,6 +132,15 @@ def run(engine, quick: bool = False) -> dict:
            .groupby("player_id").tail(1).set_index("player_id")["rapm90"])
     f_ids = [p for p in kadro["player_id"].astype(int) if p in son.index]
     dis = son.drop(index=[p for p in f_ids if p in son.index], errors="ignore")
+    # v2.2: aday havuzunu GELEBILIR oyuncularla sinirla (Haaland senaryosu yerine
+    # gercekci hedef senaryosu)
+    ul = panel.load_metric("ulasilabilirlik")
+    if ul is not None:
+        gel_ids = set(ul[ul["gelebilir"] == 1]["player_id"].astype(int))
+        dis_gel = dis[dis.index.isin(gel_ids)]
+        if len(dis_gel) >= 3:
+            dis = dis_gel
+            lines.append("(aday havuzu: yalniz GELEBILIR oyuncular — v2.2 filtresi)")
     if not f_ids or len(dis) < 2:
         lines.append("Demo icin yeterli RAPM'li oyuncu yok (quick olabilir).")
     else:

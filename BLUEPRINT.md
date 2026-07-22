@@ -5,6 +5,15 @@
 > KEŞİF YAPMA. Kurallar: §F. Durum takibi: §H. **Sorunla karşılaşınca: §I
 > (Sorun→Çözüm Playbook) — kendi kafana göre çözüm uydurma, önce oraya bak.**
 
+> ## 🏁 PROJE DURUMU: TAMAMLANDI (2026-07-20)
+> Tüm iş paketleri (P0-P4 + v2.1-v2.4) bitti. Model kapısı (WP2.6) son
+> doğrulama koşusunda istatistiksel kanıtla GEÇTİ (K2 şampiyon, GA + parsimoni
+> + histerezis korumalı). Taktik tahtası, oyuncu fotoğrafları, README v2 ve
+> Transfermarkt zenginleştirmesi tamamlandı. Sistem haftalık otonom çalışıyor
+> (Windows Task Scheduler, Pzt 06:00). Satış/ürünleştirme hedefi İPTAL edildi —
+> proje kişisel araç + portföy olarak kapandı. Kalan iş yok; yalnız v3 backlog
+> fikirleri (bkz. §H sonu).
+
 ---
 
 ## §A KARAR: Sil baştan DEĞİL — veri katmanı kalır, model katmanı yeniden doğar
@@ -331,20 +340,70 @@ Her yeni metrik/bileşen bu soruya cevaptır: *"BGP tahminini iyileştiriyor mu?
       /statistics endpoint'i SADECE takım-seviyesi; incidents tipleri =
       goal(player+assist1)/card(player+reason)/substitution(playerIn+playerOut)/
       varDecision/period/injuryTime. events/last/{page} çalışıyor (boş sezonda 404).
-- [ ] WP1.3 match_scraper
-- [ ] WP1.4 backfill (16 lig × 3 sezon)
-- [ ] WP1.5 pipeline stage + haftalık cron
-- [ ] WP2.1 shrunk_metrics (k=__)
-- [ ] WP2.2 league_bridge
-- [ ] WP2.3 opponent_adjust
-- [ ] WP2.4 aging
-- [ ] WP2.5 rapm
-- [ ] WP2.6 KAPI validate_v2 — **hangi metrikler geçti:**
-- [ ] WP3.1 team_model (Dixon-Coles)
-- [ ] WP3.2 team_style
-- [ ] WP3.3 player_fit
-- [ ] WP3.4 win_contribution
-- [ ] WP4.1 haftalık snapshot
-- [ ] WP4.2 scout_report v2 + PDF
-- [ ] WP4.3 API görünümleri + Artifact dashboard
-- [ ] WP4.4 README v2
+- [x] WP1.3 match_scraper — etl/match_scraper.py (tek_komut S2); alan envanteri
+      dinamik (alan_raporu.json); 2. koşu 0 yeni istek (2026-07-18, Fable denetimi)
+- [x] WP1.4 backfill — 16 lig × 3 sezon: 15.038 maç, 458.087 player_matches,
+      245.355 incidents; maç başına 30,5 oyuncu; takım-stat kapsaması %98,6
+- [x] WP1.5 pipeline — tek_komut.py güncelleme/--haftalik modu hazır;
+      cron KURULDU (2026-07-19: Windows Task Scheduler
+      "FenerbahceScouting-Haftalik", Pzt 06:00, StartWhenAvailable)
+- [x] WP2.1 shrunk_metrics — test r 0.4805 (bu panel ham baseline'ı 0.4621'i
+      geçti); k seçimi shrunk_report.md'de
+- [x] WP2.2 league_bridge — lig etkileri leagues_dim.bridge_coefficient'ta;
+      Genel_adj çarpım hack'i resmen EMEKLİ
+- [x] WP2.3 opponent_adjust — form pencereleri player_week_form'un motoru;
+      tek başına kapıyı geçemedi (0.4469), K2 bileşeni olarak yaşıyor
+- [x] WP2.4 aging — mevki-grubu eğrileri aging_report.md'de; kapı metriği değil
+      (delta özelliği seviye tahmininde zayıf — beklenen)
+- [x] WP2.5 rapm — üretildi ama HAM: test r 0.386 (n=349), kapıya giremedi.
+      Veri büyüdükçe (haftalık birikimle) yeniden değerlendirilecek
+- [x] WP2.6 KAPI — **FİNAL KARAR (2026-07-20, temiz test seti — hedef sezonda
+      min 900 dk filtresi): K2 = shrunk + rakip-düzeltme + lig-köprüsü GEÇTİ —
+      test r 0.4902 > ham rating baseline 0.4763 (n=3235).** Fark bootstrap
+      %95 GA [+0.0073, +0.0173] → alt sınır 0'ın üstünde, İSTATİSTİKSEL OLARAK
+      ANLAMLI. Üç koruma mekanizması eklendi: (a) **PARSİMONİ** — tune farkı
+      ≤0.002 ise en az bileşenli model kazanır (bu koşuda K2'ye tune'da
+      0.0003 farkla yaklaşan tek-bileşenli `shrunk` parsimoni adayı oldu);
+      (b) **BOOTSTRAP GA** — alt sınır 0'ın altındaysa kapı GEÇMEZ; (c)
+      **HİSTEREZİS** — mevcut şampiyon, yeni aday +0.005 üstünlük göstermeden
+      devrilmez → `shrunk` adayı önceki şampiyon K2'yi (test 0.4902 vs 0.4887)
+      +0.005 farkla geçemediği için K2 şampiyon olarak KORUNDU (haftalık eksen
+      zıplaması böylece önlendi — mekanizma tam da tasarlandığı gibi çalıştı).
+      MV baseline onarıldı: TM
+      "1 yıl önceki değer" (sızıntısız), n=619, test r 0.1717. Kalite ekseni
+      model_config.json'da; detaylı tablo `analytics/output/kapi_karari.md`.
+      RAPM/yaş/StilFit kapı DIŞI (yan bilgi)
+- [x] WP3.1 team_model — Poisson canlı (team_strengths.csv); ρ düzeltmesi
+      gelecek iterasyon
+- [x] WP3.2 team_style — kümeler team_style_clusters'ta (Fener kümesi: 4)
+- [x] WP3.3 player_fit — StilFit_v2 7274 oyuncu; yön testi 988/1750 (%56 —
+      zayıf-pozitif, dürüst etiketle yan bilgi)
+- [x] WP3.4 win_contribution — senaryo aracı canlı (puan/GD eğimi 0.652);
+      aday havuzu v2.2 gelebilirlik filtresine bağlı
+- [x] WP4.1 haftalık snapshot — player_week_form (12.215 oyuncu/hafta)
+- [x] WP4.2 scout_report v2 + PDF — elit doğrulama GEÇTİ (Rodri %99, Kane %100);
+      v2.1-2.3 ekleriyle: FIFA rating100, FM roller, attributes, GELEBILIRLER
+- [x] WP4.3 API görünümleri + dashboard — sql/012 views + dashboard_data.json;
+      FB·SCOUT panosu YAYINDA (Artifact; üretim: dashboard/pano_uret.py,
+      URL GOREVLER.md'de) + ayrı blueprint durum sayfası. PDF kartlar
+      profesyonel düzene geçti (marka bandı + radar + bar + form)
+- [x] WP4.4 README v2 — proje tanıtımı, kurulum, tek_komut.py kullanımı,
+      haftalık otomasyon, çıktılar, klasör haritası, dürüst sınırlar bölümüyle
+      yeniden yazıldı (son resmi iş paketi tamamlandı)
+- v2.4 — **TAMAMLANDI (2026-07-20):** taktik tahtası (saha, oyuncu slotları,
+  "neden bu oyuncu" paneli, 4-2-3-1/4-3-3 diziliş seçimi) + oyuncu fotoğrafları
+  (63/63, Playwright ile indirilip cache/fotolar/ altında, data-URI) + ≤30 yaş
+  sert filtresi hepsi canlı ve panoda yayında (pano_template.html). Pano zip
+  paketi hazır (FB-SCOUT-Pano.zip: pano.html + Pano Baslat.bat + Pano
+  Durdur.bat + OKU.txt). Transfermarkt sözleşme zenginleştirmesi koşuldu
+  (283 yeni eşleşme).
+- SONRAKI (v3 notları): Arjantin çift-2025 sezon etiketi; bek/stoper ayrımı
+  detailed_positions ile; veri kaynağı keşfi (FBref/StatsBomb açık veri —
+  GOREVLER.md sonunda). **RAPM veri sınırı bulgusu (2026-07-20):** kod
+  düzeltildi (kayan 2-sezon havuzu) ama Sofascore eski maçların ilk-11/yedek
+  ayrımını arşivden siliyor — ilk-11 verisi olan maç oranı 23/24 %1, 24/25
+  %12, 25/26 %68; bu yüzden tune yılında RAPM hesaplanamıyor, metrik HAM
+  kalıyor (stabilite 0.383). Haftalık veri biriktikçe kendiliğinden düzelecek,
+  ayrı bir aksiyon gerekmez. **Yaş eğrisi karantinada** (zirve [18,38] dışında
+  NaN) — 4. sezonun verisi (2026/27) birikince tamamlanmış sezon çifti sayısı
+  artar ve zirve tahmini stabilize olabilir; şimdilik kapı dışı yan bilgi.

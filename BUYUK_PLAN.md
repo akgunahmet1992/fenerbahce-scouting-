@@ -101,8 +101,14 @@ split bozulmaz; hedef daima dış gerçek; ASCII print; scipy.sparse kalır;
   DLP, poacher gibi FM rolleri; v1 sezon statlarından, betimsel etiket.
 - **S14B — FIFA-tarzı rating** (`analytics/rating_tracker.py`): 0-100 ölçek,
   haftalık ↑/↓ delta, EMA yumuşatmalı; `player_rating_history` tablosunda birikir.
-- İkisi de **yumuşak aşama**: patlarsa koşu DURMAZ, `HATA_roles_fm.txt` /
-  `HATA_rating_tracker.txt` yazılır, sonra düzeltilir.
+- **S12C — FM Attributes 1-100** (`analytics/attributes_fm.py`): oyuncu başına
+  ölçülebilir attribute paneli (Bitiricilik, Pas, Hava Topu...); Excel
+  "Attributes" sayfası + PDF kartlarda blok; FM karşılığı = puan/5.
+- **S13B — Gelebilirlik** (`analytics/ulasilabilirlik.py`): MV/sözleşme/kulüp
+  gücü/dk payından "Fener'e gelebilir mi" puanı; Excel "GELEBILIRLER" sayfası;
+  PDF kartlar ve kazanma-katkısı senaryoları bu havuzdan.
+- Dördü de (S12B/S12C/S13B/S14B) **yumuşak aşama**: patlarsa koşu DURMAZ,
+  `HATA_<modul>.txt` yazılır, sonra düzeltilir.
 - `--haftalik` listesine dahiller → her pazartesi rating/rol otomatik tazelenir.
 - Tek başına test: `python .\tek_komut.py --stage S12B` / `--stage S14B`
 - **TEK KOMUT kuralı:** kurulum bittikten sonra çıplak `python .\tek_komut.py`

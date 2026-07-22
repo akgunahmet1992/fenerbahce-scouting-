@@ -1,0 +1,698 @@
+<title>FB Scout Panosu</title>
+<style>
+  :root {
+    --ground:#F2F4F8; --surface:#FFFFFF; --surface2:#F7F8FC; --ink:#141D38;
+    --ink-2:#48527A; --ink-3:#7B85A8; --line:#DCE0EC; --navy:#16244E;
+    --navy-2:#22346B; --gold:#D9A400; --gold-2:#B98A00; --gold-soft:#F6E7B0;
+    --bar:#E3E6F0; --barfill:#5E6A93; --up:#237A4B; --down:#B3372F;
+    --chip:#EDF0F8; --shadow:0 1px 2px rgba(20,29,56,.06),0 4px 14px rgba(20,29,56,.05);
+    --onnavy:#FFFFFF; --onnavy-2:#B9C4E8;
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --ground:#0C1222; --surface:#151E37; --surface2:#1A2440; --ink:#EDEFF7;
+    --ink-2:#B4BCD6; --ink-3:#7E88A9; --line:#28334F; --navy:#111A33;
+    --navy-2:#1B2851; --gold:#F2C744; --gold-2:#D9A400; --gold-soft:#453B12;
+    --bar:#28334F; --barfill:#8E9CC8; --up:#58B384; --down:#E07A6E;
+    --chip:#202C4E; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+    --onnavy:#EDEFF7; --onnavy-2:#8E9CC8; } }
+  :root[data-theme="dark"] {
+    --ground:#0C1222; --surface:#151E37; --surface2:#1A2440; --ink:#EDEFF7;
+    --ink-2:#B4BCD6; --ink-3:#7E88A9; --line:#28334F; --navy:#111A33;
+    --navy-2:#1B2851; --gold:#F2C744; --gold-2:#D9A400; --gold-soft:#453B12;
+    --bar:#28334F; --barfill:#8E9CC8; --up:#58B384; --down:#E07A6E;
+    --chip:#202C4E; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+    --onnavy:#EDEFF7; --onnavy-2:#8E9CC8; }
+  :root[data-theme="light"] {
+    --ground:#F2F4F8; --surface:#FFFFFF; --surface2:#F7F8FC; --ink:#141D38;
+    --ink-2:#48527A; --ink-3:#7B85A8; --line:#DCE0EC; --navy:#16244E;
+    --navy-2:#22346B; --gold:#D9A400; --gold-2:#B98A00; --gold-soft:#F6E7B0;
+    --bar:#E3E6F0; --barfill:#5E6A93; --up:#237A4B; --down:#B3372F;
+    --chip:#EDF0F8; --shadow:0 1px 2px rgba(20,29,56,.06),0 4px 14px rgba(20,29,56,.05);
+    --onnavy:#FFFFFF; --onnavy-2:#B9C4E8; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--ground); color:var(--ink);
+    font-family:system-ui,"Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.5; }
+
+  /* ---- ust bar ---- */
+  .topbar { position:sticky; top:0; z-index:40; background:var(--navy);
+    color:var(--onnavy); box-shadow:var(--shadow); }
+  .topbar .in { max-width:1120px; margin:0 auto; padding:0 18px;
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap; min-height:58px; }
+  .brand { display:flex; align-items:center; gap:9px; padding:8px 0; }
+  .crest { flex:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+  .brand .mark { font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    font-size:21px; font-weight:700; letter-spacing:.02em; }
+  .brand .mark b { color:var(--gold); font-weight:700; }
+  .brand .sub { font-family:ui-monospace,Consolas,monospace; font-size:10px;
+    letter-spacing:.16em; color:var(--onnavy-2); text-transform:uppercase; }
+  nav { display:flex; gap:2px; flex-wrap:wrap; margin-left:auto; }
+  nav button { background:transparent; border:none; color:var(--onnavy-2);
+    padding:19px 13px 16px; font-size:13.5px; cursor:pointer;
+    border-bottom:3px solid transparent; }
+  nav button:hover { color:var(--onnavy); }
+  nav button:focus-visible { outline:2px solid var(--gold); outline-offset:-2px; }
+  nav button.on { color:var(--onnavy); border-bottom-color:var(--gold); font-weight:600; }
+
+  .wrap { max-width:1120px; margin:0 auto; padding:24px 18px 80px; }
+  .meta { font-size:12.5px; color:var(--ink-3); margin-bottom:18px;
+    display:flex; gap:6px 18px; flex-wrap:wrap; }
+  .meta .live { color:var(--up); font-weight:600; }
+
+  /* ---- kpi ---- */
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-bottom:26px; }
+  .kpi { background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px 12px; box-shadow:var(--shadow); }
+  .kpi .v { font-family:"Iowan Old Style",Georgia,serif; font-size:27px;
+    font-variant-numeric:tabular-nums; line-height:1.05; }
+  .kpi .l { font-size:11.5px; color:var(--ink-3); margin-top:4px;
+    text-transform:uppercase; letter-spacing:.06em; }
+
+  /* ---- kontroller ---- */
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center; }
+  .controls input { border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:9px; padding:9px 13px; font-size:13.5px; min-width:210px; }
+  .controls input:focus-visible { outline:2px solid var(--gold); outline-offset:1px; }
+  .pchip { border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+    padding:6px 13px; border-radius:999px; font-size:12.5px; cursor:pointer; }
+  .pchip.on { background:var(--navy); border-color:var(--navy); color:var(--onnavy); font-weight:600; }
+
+  /* ---- hedef kartlari ---- */
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(322px,1fr)); gap:14px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:0; overflow:hidden; box-shadow:var(--shadow); cursor:pointer;
+    transition:transform .12s, border-color .12s; text-align:left; width:100%; color:inherit; font:inherit; }
+  .card:hover { transform:translateY(-2px); border-color:var(--gold); }
+  .card:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .card .head { display:flex; align-items:center; gap:11px; padding:13px 15px 10px; }
+  .avat { width:42px; height:42px; border-radius:50%; background:var(--navy);
+    color:var(--gold); display:flex; align-items:center; justify-content:center;
+    font-family:Georgia,serif; font-weight:700; font-size:15px; flex:none;
+    border:2px solid var(--gold); overflow:hidden; }
+  .avat img { width:100%; height:100%; object-fit:cover; display:block; }
+  .card .who { flex:1; min-width:0; }
+  .card h3 { margin:0; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .sub { font-size:12px; color:var(--ink-3); }
+  .rbox { text-align:right; flex:none; }
+  .r100 { font-family:"Iowan Old Style",Georgia,serif; font-size:25px;
+    font-variant-numeric:tabular-nums; line-height:1; }
+  .dlt { font-size:11.5px; font-variant-numeric:tabular-nums; display:block; }
+  .dlt.up { color:var(--up); } .dlt.down { color:var(--down); } .dlt.flat { color:var(--ink-3); }
+  .card .body { display:flex; gap:10px; padding:2px 15px 13px; align-items:center; }
+  .card .left { flex:1; min-width:0; }
+  .rol { display:inline-block; font-size:11px; background:var(--chip);
+    border-radius:5px; padding:2px 8px; color:var(--ink-2); margin:0 5px 7px 0; }
+  .attr { display:grid; grid-template-columns:96px 1fr 27px; gap:7px; align-items:center;
+    font-size:11.5px; color:var(--ink-2); padding:2px 0; }
+  .attr .t { position:relative; height:7px; background:var(--bar); border-radius:4px; overflow:hidden; }
+  .attr .f { position:absolute; inset:0 auto 0 0; background:var(--barfill); border-radius:4px; }
+  .attr .f.hi { background:var(--gold); }
+  .attr .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--ink); font-size:11.5px; }
+  .card .foot { border-top:1px solid var(--line); background:var(--surface2);
+    padding:7px 15px; font-size:11.5px; color:var(--ink-3);
+    display:flex; justify-content:space-between; }
+  svg .rg { stroke:var(--line); fill:none; stroke-width:1; }
+  svg .rp { fill:var(--gold); fill-opacity:.32; stroke:var(--gold-2); stroke-width:1.6; }
+  svg .rl { fill:var(--ink-3); font-size:8px; font-family:ui-monospace,Consolas,monospace; }
+
+  /* ---- tablolar ---- */
+  .tablewrap { overflow-x:auto; background:var(--surface); border:1px solid var(--line);
+    border-radius:14px; box-shadow:var(--shadow); }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--onnavy-2); background:var(--navy); padding:12px; white-space:nowrap;
+    position:sticky; top:0; }
+  th.sortable { cursor:pointer; } th.sortable:hover { color:var(--onnavy); }
+  th .arr { color:var(--gold); }
+  td { padding:9.5px 12px; border-bottom:1px solid var(--line); white-space:nowrap;
+    font-variant-numeric:tabular-nums; }
+  tbody tr:nth-child(even) td { background:var(--surface2); }
+  tr:last-child td { border-bottom:none; }
+  tbody tr.klik { cursor:pointer; }
+  tbody tr.klik:hover td { background:var(--chip); }
+  .gchip { font-size:10.5px; border-radius:999px; padding:2.5px 9px; border:1px solid var(--gold);
+    background:var(--gold-soft); color:var(--ink); font-weight:600; }
+  .gchip.no { border-color:var(--line); background:transparent; color:var(--ink-3); font-weight:400; }
+  .meter { display:inline-block; width:74px; height:7px; background:var(--bar);
+    border-radius:4px; overflow:hidden; vertical-align:middle; margin-left:8px; }
+  .meter i { display:block; height:100%; background:var(--barfill); border-radius:4px; }
+
+  /* ---- kume ---- */
+  .kume { background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:15px 17px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .kume h3 { margin:2px 0 4px; font-size:15px; }
+  .kume .lbl { font-family:ui-monospace,Consolas,monospace; font-size:10.5px;
+    color:var(--gold-2); letter-spacing:.1em; }
+  .kume p { margin:6px 0 0; font-size:13px; color:var(--ink-2); }
+  .kume .fener { color:var(--ink); font-weight:700; background:var(--gold-soft);
+    padding:1px 6px; border-radius:4px; }
+
+  .empty { color:var(--ink-3); font-size:14px; padding:30px 8px; text-align:center; }
+  .tabpane { display:none; } .tabpane.on { display:block; }
+  .not { font-size:12px; color:var(--ink-3); margin-top:14px; max-width:88ch; }
+
+  /* ---- modal ---- */
+  .ovl { position:fixed; inset:0; background:rgba(10,15,30,.55); z-index:60;
+    display:none; align-items:flex-start; justify-content:center; padding:4vh 14px; overflow:auto; }
+  .ovl.on { display:flex; }
+  .modal { background:var(--surface); border-radius:16px; max-width:640px; width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden; }
+  .modal .mh { background:var(--navy); color:var(--onnavy); padding:16px 20px;
+    display:flex; align-items:center; gap:13px; }
+  .modal .mh h2 { margin:0; font-size:19px; flex:1;
+    font-family:"Iowan Old Style",Georgia,serif; }
+  .modal .mh .r100 { color:var(--gold); }
+  .modal .mh .dlt { text-align:right; }
+  .mclose { background:transparent; border:1px solid var(--onnavy-2); color:var(--onnavy);
+    border-radius:8px; padding:4px 11px; cursor:pointer; font-size:13px; }
+  .modal .mb { padding:16px 20px 20px; }
+  .mgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:9px; margin-bottom:14px; }
+  .mstat { background:var(--surface2); border:1px solid var(--line); border-radius:9px;
+    padding:8px 11px; }
+  .mstat .k { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); }
+  .mstat .d { font-size:14.5px; font-variant-numeric:tabular-nums; margin-top:1px; }
+  .mflex { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .mflex .attrs { flex:1; min-width:250px; }
+  .mtit { font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-3); margin:12px 0 6px; }
+
+  /* ---- taktik tahtasi ---- */
+  .taktik { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    gap:16px; align-items:start; }
+  .formasyon { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  .fchip { border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+    padding:7px 15px; border-radius:999px; font-size:13px; cursor:pointer; font-weight:600; }
+  .fchip.on { background:var(--navy); border-color:var(--navy); color:var(--onnavy); }
+  .saha { position:relative; width:100%; aspect-ratio:68/100; border-radius:14px;
+    background:linear-gradient(180deg,#1f7a44,#186637); overflow:hidden;
+    box-shadow:var(--shadow); border:1px solid rgba(0,0,0,.15); }
+  .saha .stripe { position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 10%,transparent 10% 20%); }
+  .saha svg.lines { position:absolute; inset:0; width:100%; height:100%; }
+  .saha svg.lines * { stroke:rgba(255,255,255,.42); stroke-width:.4; fill:none; }
+  .slot { position:absolute; transform:translate(-50%,-50%); width:52px;
+    display:flex; flex-direction:column; align-items:center; cursor:pointer;
+    background:none; border:none; padding:0; }
+  .slot .pic { width:46px; height:46px; border-radius:50%; overflow:hidden;
+    border:2px solid var(--gold); background:var(--navy); color:var(--gold);
+    display:flex; align-items:center; justify-content:center; font-family:Georgia,serif;
+    font-weight:700; font-size:14px; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .slot .pic img { width:100%; height:100%; object-fit:cover; }
+  .slot.sec .pic { outline:3px solid #fff; }
+  .slot.bos .pic { border-style:dashed; border-color:rgba(255,255,255,.6);
+    background:rgba(0,0,0,.25); color:rgba(255,255,255,.7); font-size:11px; }
+  .slot .isim { margin-top:3px; font-size:10px; line-height:1.15; max-width:66px;
+    text-align:center; color:#fff; background:rgba(10,20,40,.72); border-radius:4px;
+    padding:1px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    text-shadow:0 1px 1px rgba(0,0,0,.5); }
+  .slot .mvk { font-size:9px; color:var(--gold); font-weight:700; }
+  .neden { background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); padding:0; overflow:hidden; position:sticky; top:74px; }
+  .neden .nh { background:var(--navy); color:var(--onnavy); padding:13px 16px;
+    display:flex; align-items:center; gap:11px; }
+  .neden .nh .avat { width:46px; height:46px; }
+  .neden .nh h3 { margin:0; font-size:16px; flex:1;
+    font-family:"Iowan Old Style",Georgia,serif; }
+  .neden .nh .r100 { color:var(--gold); }
+  .neden .nb { padding:15px 16px 18px; }
+  .neden .slotpos { font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--gold-2); font-weight:700; margin-bottom:8px; }
+  .neden ul { margin:0 0 10px; padding-left:18px; }
+  .neden li { font-size:13.5px; color:var(--ink-2); margin-bottom:5px; }
+  .neden li b { color:var(--ink); }
+  .neden .alt { font-size:12px; color:var(--ink-3); border-top:1px dashed var(--line);
+    padding-top:9px; }
+  .neden .alt b { color:var(--ink-2); }
+  .neden .bosmsg { color:var(--ink-3); font-size:13.5px; }
+  @media (max-width:720px){ .taktik { grid-template-columns:1fr; } .neden { position:static; } }
+
+  footer { max-width:1120px; margin:0 auto; padding:0 18px 40px; font-size:12px;
+    color:var(--ink-3); display:flex; gap:6px 18px; flex-wrap:wrap; }
+  @media (prefers-reduced-motion: reduce) { .card { transition:none; } html { scroll-behavior:auto; } }
+</style>
+
+<div class="topbar">
+  <div class="in">
+    <div class="brand">
+      <svg class="crest" viewBox="0 0 44 44" width="34" height="34" role="img" aria-label="Sari-lacivert amblem">
+        <circle cx="22" cy="22" r="20.4" fill="#16244E" stroke="#F2C744" stroke-width="2.4"/>
+        <path d="M22 5.5 L36.5 22 L22 38.5 L7.5 22 Z" fill="#F2C744"/>
+        <path d="M22 11.5 L30.5 22 L22 32.5 L13.5 22 Z" fill="#16244E"/>
+        <path d="M22 16.2 L26.6 22 L22 27.8 L17.4 22 Z" fill="#F2C744"/>
+      </svg>
+      <span class="mark">FB<b>·</b>SCOUT</span>
+      <span class="sub">Performans İstihbaratı</span>
+    </div>
+    <nav id="tabs">
+      <button data-t="taktik" class="on">Taktik Tahtası</button>
+      <button data-t="hedef">Transfer Hedefleri</button>
+      <button data-t="top">Top 50</button>
+      <button data-t="fener">Fenerbahçe Formu</button>
+      <button data-t="stil">Takım Stilleri</button>
+      <button data-t="mac">Son Maçlar</button>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="meta" id="meta"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="tabpane on" id="pane-taktik">
+    <div class="formasyon" id="formasyon">
+      <span style="font-size:12.5px;color:var(--ink-3);margin-right:4px;">Diziliş:</span>
+      <button class="fchip on" data-f="4-2-3-1">4-2-3-1</button>
+      <button class="fchip" data-f="4-3-3">4-3-3</button>
+      <span style="font-size:12px;color:var(--ink-3);margin-left:auto;">Havuz: gelebilir · ≤30 yaş</span>
+    </div>
+    <div class="taktik">
+      <div class="saha" id="saha">
+        <div class="stripe"></div>
+        <svg class="lines" viewBox="0 0 68 100" preserveAspectRatio="none">
+          <rect x="1" y="1" width="66" height="98" rx="1"/>
+          <line x1="1" y1="50" x2="67" y2="50"/>
+          <circle cx="34" cy="50" r="9"/>
+          <circle cx="34" cy="50" r="0.6" style="fill:rgba(255,255,255,.5)"/>
+          <rect x="20" y="1" width="28" height="15"/>
+          <rect x="27" y="1" width="14" height="6"/>
+          <rect x="20" y="84" width="28" height="15"/>
+          <rect x="27" y="93" width="14" height="6"/>
+        </svg>
+      </div>
+      <div class="neden" id="neden">
+        <div class="nh"><div class="avat">?</div><h3>Bir oyuncuya tıkla</h3></div>
+        <div class="nb"><p class="bosmsg">Sahadaki bir oyuncuya tıklayınca modelin
+        onu neden o mevkiye koyduğu burada açıklanır. Diziliş chip'leriyle
+        4-2-3-1 ↔ 4-3-3 arasında geçiş yapabilirsin.</p></div>
+      </div>
+    </div>
+    <div class="not">Model, gelebilir (≤30 yaş) havuzundan her mevki için en uygun
+    oyuncuyu seçer: kalite ratingine rol uyumu bonusu eklenir, bir oyuncu iki
+    slota konmaz. Betimsel bir öneridir — kesin kadro değil.</div>
+  </div>
+
+  <div class="tabpane" id="pane-hedef">
+    <div class="controls">
+      <input id="q-hedef" type="search" placeholder="Oyuncu ara..." aria-label="oyuncu ara">
+      <span class="pchip on" data-p="" role="button" tabindex="0">Tümü</span>
+      <span class="pchip" data-p="GK" role="button" tabindex="0">Kaleci</span>
+      <span class="pchip" data-p="DEF" role="button" tabindex="0">Defans</span>
+      <span class="pchip" data-p="MID" role="button" tabindex="0">Orta saha</span>
+      <span class="pchip" data-p="FWD" role="button" tabindex="0">Forvet</span>
+    </div>
+    <div class="cards" id="hedef-cards"></div>
+    <div class="not">Gelebilirlik puanı kural bazlıdır (piyasa değeri tavanı, sözleşme süresi, kulüp gücü,
+    oynama payı) — betimseldir, kesin hüküm değildir. Rating 0-100 mevki-içi yüzdeliktir ve haftalık
+    yumuşatılmış güncellenir; attribute'lar yalnız maç verisinden ölçülebilenlerdir.</div>
+  </div>
+
+  <div class="tabpane" id="pane-top">
+    <div class="controls"><input id="q-top" type="search" placeholder="Oyuncu ara..." aria-label="oyuncu ara"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Oyuncu</th><th>Mevki</th><th>Lig</th>
+          <th class="sortable" data-k="dk">dk</th>
+          <th class="sortable" data-k="rating100">Rating<span class="arr" id="arr-rating100"> ▾</span></th>
+          <th class="sortable" data-k="delta">Δ<span class="arr" id="arr-delta"></span></th>
+          <th>Rol</th>
+          <th class="sortable" data-k="mv">MV<span class="arr" id="arr-mv"></span></th>
+          <th>Durum</th>
+        </tr></thead>
+        <tbody id="top-body"></tbody>
+      </table>
+    </div>
+    <div class="not">Satıra tıkla: tam oyuncu profili açılır. Sıralama başlıklarından değiştirilebilir.</div>
+  </div>
+
+  <div class="tabpane" id="pane-fener">
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Oyuncu</th><th>Mevki</th><th>Son 5 Form</th><th>Son 10</th><th>Sezon Ort.</th><th>Eğilim</th></tr></thead>
+        <tbody id="fener-body"></tbody>
+      </table>
+    </div>
+    <div class="not">Form = rakip zorluğuna göre düzeltilmiş maç performansı (dakika ağırlıklı). Eğilim, son 5 maçın sezon ortalamasına farkıdır.</div>
+  </div>
+
+  <div class="tabpane" id="pane-stil"><div id="stil-box"></div></div>
+
+  <div class="tabpane" id="pane-mac">
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Tarih</th><th>Lig</th><th>Maç</th><th>Skor</th></tr></thead>
+        <tbody id="mac-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="ovl" aria-modal="true" role="dialog">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>
+  <span>FB·SCOUT — 16 lig, 3 sezon, 460 binden fazla oyuncu-maç kaydı</span>
+  <span>Model her hafta doğrulama sınavından geçirilir</span>
+</footer>
+
+<script type="application/json" id="veri">__VERI__</script>
+<script>
+const V = JSON.parse(document.getElementById('veri').textContent);
+const LIG = {17:"Premier League",8:"LaLiga",23:"Serie A",35:"Bundesliga",34:"Ligue 1",
+  238:"Liga Portugal",37:"Eredivisie",52:"Süper Lig",38:"Belçika Pro League",
+  325:"Brasileirão",155:"Arjantin LPF",18:"Championship",36:"İskoçya Prem.",
+  39:"Danimarka SL",45:"Avusturya BL",215:"İsviçre SL"};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rolAd = r => r ? String(r).split("_").map(w => w.charAt(0).toUpperCase()+w.slice(1)).join(" ") : "";
+const mvTxt = m => (m == null || isNaN(m)) ? "—" : (m >= 1e6 ? (m/1e6).toFixed(m >= 2e7 ? 0 : 1)+" M€" : Math.round(m/1e3)+" K€");
+const bas = ad => String(ad||"?").split(/\s+/).map(p => p[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
+const avat = p => (p && p.foto) ? `<div class="avat"><img src="${p.foto}" alt="" loading="lazy"></div>` : `<div class="avat">${bas(p && p.name)}</div>`;
+const yasUygun = p => (p == null || p.yas == null || Number(p.yas) <= 30);
+const dltHtml = d => {
+  if (d == null) return "";
+  const v = Number(d);
+  if (v > 0.005) return `<span class="dlt up">▲ +${v.toFixed(2)}</span>`;
+  if (v < -0.005) return `<span class="dlt down">▼ ${v.toFixed(2)}</span>`;
+  return `<span class="dlt flat">— 0.00</span>`;
+};
+const EKSEN_SAHA = [["Bitiricilik","BIT"],["Pas","PAS"],["Dribling","DRB"],
+  ["Vizyon_SansYaratma","VIZ"],["Hava_Topu","HAV"],["Top_Kapma","KAP"]];
+const EKSEN_GK = [["Kurtaris","KUR"],["Bire_Bir","1v1"],["Ceza_Sahasi_Hakimiyeti","CZA"],["Ayak_Oyunu","AYK"]];
+
+function radar(p, size) {
+  const a = p.attributes || {};
+  const eksen = p.pos_group === "GK" ? EKSEN_GK : EKSEN_SAHA;
+  const vals = eksen.map(([k]) => Number(a[k] ?? 0));
+  if (!vals.some(v => v > 0)) return "";
+  const cx = size/2, cy = size/2, R = size/2 - 16, n = vals.length;
+  const pt = (i, r) => { const t = -Math.PI/2 + i*2*Math.PI/n;
+    return (cx + r*Math.cos(t)).toFixed(1) + "," + (cy + r*Math.sin(t)).toFixed(1); };
+  let rings = "";
+  for (const f of [0.33, 0.66, 1]) rings += `<polygon class="rg" points="${vals.map((_,i)=>pt(i,R*f)).join(" ")}"/>`;
+  const axes = vals.map((_,i)=>{ const [x,y]=pt(i,R).split(","); return `<line class="rg" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join("");
+  const poly = vals.map((v,i)=>pt(i, R*Math.max(.05, Math.min(100,v)/100))).join(" ");
+  const labs = eksen.map(([,L],i)=>{ const [x,y]=pt(i,R+10).split(",");
+    return `<text class="rl" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${L}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="attribute radari">${rings}${axes}<polygon class="rp" points="${poly}"/>${labs}</svg>`;
+}
+const attrBars = (a, n, ss=false) => {
+  if (!a) return "";
+  return Object.entries(a)
+    .filter(([k,v]) => v != null && (ss ? k.startsWith("SS_") : !k.startsWith("SS_")))
+    .sort((x,y) => y[1]-x[1]).slice(0, n)
+    .map(([k,v]) => `<div class="attr"><span>${esc(k.replace("SS_","").replace(/_/g," "))}</span>
+      <span class="t"><span class="f${v>=85?" hi":""}" style="width:${Math.max(2,Math.min(100,v))}%"></span></span>
+      <span class="v">${Math.round(v)}</span></div>`).join("");
+};
+
+/* ---- meta + kpi ---- */
+document.getElementById("meta").innerHTML =
+  `<span class="live">● CANLI</span><span>Veri: ${esc((V.generated_at||"").replace("T"," ").slice(0,16))}</span>` +
+  `<span>Kalite ekseni: ${esc(V.kalite_ekseni||"?")}</span><span>Pazartesi 06:00 otomatik güncelleme</span>`;
+(function(){
+  const hed = V.transfer_hedefleri || [], top = V.top_players || [];
+  const enY = hed.slice().sort((a,b)=>(b.rating100||0)-(a.rating100||0))[0];
+  document.getElementById("kpis").innerHTML = [
+    [hed.length, "transfer hedefi"],
+    [top.length, "izlenen elit oyuncu"],
+    [(V.fener_form||[]).length, "Fener oyuncusu takipte"],
+    [enY ? esc(enY.name) : "—", "en yüksek ratingli hedef"],
+  ].map(([v,l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+})();
+
+/* ---- sekmeler ---- */
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tabpane").forEach(p => p.classList.toggle("on", p.id === "pane-"+b.dataset.t));
+});
+
+/* ---- modal ---- */
+const ovl = document.getElementById("ovl"), modal = document.getElementById("modal");
+function acModal(p) {
+  modal.innerHTML = `
+    <div class="mh">${avat(p)}
+      <h2>${esc(p.name)}</h2>
+      <div class="rbox"><span class="r100">${p.rating100 != null ? Number(p.rating100).toFixed(1) : "—"}</span>${dltHtml(p.delta)}</div>
+      <button class="mclose" id="mclose">Kapat ✕</button></div>
+    <div class="mb">
+      <div class="mgrid">
+        <div class="mstat"><div class="k">Mevki</div><div class="d">${esc(p.pos_group||"?")}</div></div>
+        <div class="mstat"><div class="k">Lig</div><div class="d">${esc(LIG[p.lig]||p.lig)}</div></div>
+        <div class="mstat"><div class="k">Dakika</div><div class="d">${Math.round(p.dk||0)}</div></div>
+        <div class="mstat"><div class="k">Piyasa Değeri</div><div class="d">${mvTxt(p.mv)}</div></div>
+        <div class="mstat"><div class="k">Uygunluk</div><div class="d">${p.ulasilabilirlik ?? "—"}/100 ${p.gelebilir===1?'<span class="gchip">GELEBİLİR</span>':""}</div></div>
+        <div class="mstat"><div class="k">Saha Etkisi (RAPM)</div><div class="d">${p.rapm90 != null ? (p.rapm90>=0?"+":"")+Number(p.rapm90).toFixed(3)+" /90" : "—"}</div></div>
+      </div>
+      <div>${p.birincil_rol ? `<span class="rol">${esc(rolAd(p.birincil_rol))}</span>` : ""}${p.ikincil_rol ? `<span class="rol">${esc(rolAd(p.ikincil_rol))}</span>` : ""}</div>
+      <div class="mflex">
+        <div class="attrs"><div class="mtit">Attribute'lar (1-100, mevki-içi yüzdelik)</div>${attrBars(p.attributes, 12) || '<div class="empty">veri yok</div>'}
+          ${attrBars(p.attributes, 9, true) ? '<div class="mtit">Sofascore Beşgeni</div>'+attrBars(p.attributes, 9, true) : ""}</div>
+        <div>${radar(p, 190)}</div>
+      </div>
+    </div>`;
+  ovl.classList.add("on");
+  document.getElementById("mclose").focus();
+  document.getElementById("mclose").addEventListener("click", () => ovl.classList.remove("on"));
+}
+ovl.addEventListener("click", e => { if (e.target === ovl) ovl.classList.remove("on"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") ovl.classList.remove("on"); });
+
+/* ---- transfer hedefleri ---- */
+let posF = "", qF = "";
+function renderHedef() {
+  const list = (V.transfer_hedefleri || [])
+    .filter(yasUygun)
+    .filter(p => (!posF || p.pos_group === posF))
+    .filter(p => (!qF || (p.name||"").toLowerCase().includes(qF)))
+    .sort((a,b) => (b.rating100||0)-(a.rating100||0));
+  const el = document.getElementById("hedef-cards");
+  if (!list.length) { el.innerHTML = '<div class="empty">Filtreye uyan hedef yok.</div>'; return; }
+  el.innerHTML = list.map((p,i) => `
+    <button class="card" data-i="${i}">
+      <div class="head">
+        ${avat(p)}
+        <div class="who"><h3>${esc(p.name)}</h3>
+          <div class="sub">${esc(p.pos_group||"?")} · ${esc(LIG[p.lig]||p.lig)} · MV ${mvTxt(p.mv)}</div></div>
+        <div class="rbox"><span class="r100">${p.rating100 != null ? Number(p.rating100).toFixed(1) : "—"}</span>${dltHtml(p.delta)}</div>
+      </div>
+      <div class="body">
+        <div class="left">
+          <div>${p.birincil_rol ? `<span class="rol">${esc(rolAd(p.birincil_rol))}</span>` : ""}${p.ikincil_rol ? `<span class="rol">${esc(rolAd(p.ikincil_rol))}</span>` : ""}</div>
+          ${attrBars(p.attributes, 4)}
+        </div>
+        <div>${radar(p, 116)}</div>
+      </div>
+      <div class="foot"><span>uygunluk ${p.ulasilabilirlik ?? "—"}/100</span><span>profil için tıkla →</span></div>
+    </button>`).join("");
+  el.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => acModal(list[Number(c.dataset.i)])));
+}
+document.getElementById("q-hedef").addEventListener("input", e => { qF = e.target.value.trim().toLowerCase(); renderHedef(); });
+document.querySelectorAll("#pane-hedef .pchip").forEach(c => {
+  const sec = () => { document.querySelectorAll("#pane-hedef .pchip").forEach(x => x.classList.toggle("on", x === c));
+    posF = c.dataset.p; renderHedef(); };
+  c.addEventListener("click", sec);
+  c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sec(); } });
+});
+
+/* ---- top 50 ---- */
+let qT = "", sortK = "rating100", sortYon = -1;
+function renderTop() {
+  const list = (V.top_players || [])
+    .filter(p => (!qT || (p.name||"").toLowerCase().includes(qT)))
+    .slice().sort((a,b) => sortYon * (((a[sortK] ?? -1e18)) - ((b[sortK] ?? -1e18))) * -1);
+  document.querySelectorAll("th .arr").forEach(s => s.textContent = "");
+  const arr = document.getElementById("arr-"+sortK);
+  if (arr) arr.textContent = sortYon === -1 ? " ▾" : " ▴";
+  const tb = document.getElementById("top-body");
+  tb.innerHTML = list.map((p,i) => `
+    <tr class="klik" data-i="${i}">
+      <td><strong>${esc(p.name)}</strong></td><td>${esc(p.pos_group||"")}</td>
+      <td>${esc(LIG[p.lig]||p.lig)}</td><td>${Math.round(p.dk||0)}</td>
+      <td><strong>${p.rating100 != null ? Number(p.rating100).toFixed(1) : "—"}</strong></td>
+      <td>${dltHtml(p.delta)}</td><td>${esc(rolAd(p.birincil_rol))}</td>
+      <td>${mvTxt(p.mv)}</td>
+      <td>${p.gelebilir === 1 ? '<span class="gchip">GELEBİLİR</span>' : '<span class="gchip no">ulaşılmaz</span>'}</td>
+    </tr>`).join("");
+  tb.querySelectorAll("tr").forEach(tr => tr.addEventListener("click", () => acModal(list[Number(tr.dataset.i)])));
+}
+document.getElementById("q-top").addEventListener("input", e => { qT = e.target.value.trim().toLowerCase(); renderTop(); });
+document.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  if (sortK === k) sortYon *= -1; else { sortK = k; sortYon = -1; }
+  renderTop();
+}));
+
+/* ---- fener formu ---- */
+(function(){
+  const rows = (V.fener_form || []).slice().sort((a,b) => (b.form5||0)-(a.form5||0));
+  const tb = document.getElementById("fener-body");
+  if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">Form verisi yok (sezon arası olabilir).</td></tr>'; return; }
+  const mtr = v => `<span class="meter"><i style="width:${Math.max(3, Math.min(100, ((v-5.5)/2.5)*100))}%"></i></span>`;
+  tb.innerHTML = rows.map(r => {
+    const fark = (r.form5||0) - (r.adj_rating_season||0);
+    const eg = fark > 0.15 ? '<span class="dlt up">▲ çıkışta</span>'
+             : fark < -0.15 ? '<span class="dlt down">▼ düşüşte</span>'
+             : '<span class="dlt flat">— stabil</span>';
+    return `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.position||"")}</td>
+      <td><strong>${Number(r.form5||0).toFixed(2)}</strong>${mtr(r.form5||0)}</td>
+      <td>${Number(r.form10||0).toFixed(2)}</td>
+      <td>${Number(r.adj_rating_season||0).toFixed(2)}</td>
+      <td>${eg}</td></tr>`;
+  }).join("");
+})();
+
+/* ---- takim stilleri ---- */
+(function(){
+  const el = document.getElementById("stil-box");
+  const rows = V.team_styles || [];
+  if (!rows.length) { el.innerHTML = '<div class="empty">Stil verisi yok.</div>'; return; }
+  const son = {};
+  rows.forEach(r => { if (!son[r.team_id] || r.season_id > son[r.team_id].season_id) son[r.team_id] = r; });
+  const grp = {};
+  Object.values(son).forEach(r => {
+    const k = r.cluster_no ?? "?";
+    (grp[k] = grp[k] || { label: r.cluster_label, t: [] }).t.push(r.team_name || String(r.team_id));
+  });
+  el.innerHTML = Object.entries(grp).sort((a,b) => a[0]-b[0]).map(([no,g]) => `
+    <div class="kume"><span class="lbl">KÜME ${esc(no)} · ${g.t.length} TAKIM</span>
+      <h3>${esc(g.label || "etiketsiz")}</h3>
+      <p>${g.t.sort().map(t => /fener/i.test(t) ? `<span class="fener">${esc(t)}</span>` : esc(t)).join(" · ")}</p>
+    </div>`).join("") +
+    '<div class="not">Kümeler takım-maç istatistiklerinden (possession, şut, pas...) veri odaklı çıkarılır; etiket, küme merkezinin en belirgin iki boyutudur.</div>';
+})();
+
+/* ---- son maclar ---- */
+(function(){
+  const tb = document.getElementById("mac-body");
+  const rows = V.recent_matches || [];
+  if (!rows.length) { tb.innerHTML = '<tr><td colspan="4" class="empty">Maç verisi yok.</td></tr>'; return; }
+  tb.innerHTML = rows.map(m => `
+    <tr><td>${esc(String(m.match_date||"").slice(0,10))}</td>
+      <td>${esc(m.league||"")}</td>
+      <td>${esc(m.home_team)} – ${esc(m.away_team)}</td>
+      <td><strong>${m.home_score ?? "?"} : ${m.away_score ?? "?"}</strong></td></tr>`).join("");
+})();
+
+/* ---- taktik tahtasi ---- */
+const DIZILISLER = {
+  "4-2-3-1": [
+    {id:"GK", x:50, y:93, grp:"GK",  rol:["refleks_kaleci","libero_kaleci"], et:"Kaleci"},
+    {id:"LB", x:14, y:75, grp:"DEF", rol:["atak_bek"], et:"Sol Bek"},
+    {id:"CB1",x:37, y:82, grp:"DEF", rol:["top_oynayan_stoper","stoper","cover_stoper"], et:"Stoper"},
+    {id:"CB2",x:63, y:82, grp:"DEF", rol:["stoper","cover_stoper","top_oynayan_stoper"], et:"Stoper"},
+    {id:"RB", x:86, y:75, grp:"DEF", rol:["atak_bek"], et:"Sağ Bek"},
+    {id:"DM1",x:37, y:60, grp:"MID", rol:["derin_oyun_kurucu","on_libero_kirici"], et:"Ön Libero"},
+    {id:"DM2",x:63, y:60, grp:"MID", rol:["on_libero_kirici","box_to_box","derin_oyun_kurucu"], et:"Ön Libero"},
+    {id:"LW", x:15, y:37, grp:["MID","FWD"], rol:["kanat_orta","ice_kat_eden_kanat"], et:"Sol Kanat"},
+    {id:"AM", x:50, y:41, grp:"MID", rol:["oyun_kurucu_10","sahte_9_kurucu"], et:"10 Numara"},
+    {id:"RW", x:85, y:37, grp:["MID","FWD"], rol:["kanat_orta","ice_kat_eden_kanat"], et:"Sağ Kanat"},
+    {id:"ST", x:50, y:15, grp:"FWD", rol:["golcu_poacher","hedef_adam","sahte_9_kurucu"], et:"Santrafor"},
+  ],
+  "4-3-3": [
+    {id:"GK", x:50, y:93, grp:"GK",  rol:["refleks_kaleci","libero_kaleci"], et:"Kaleci"},
+    {id:"LB", x:14, y:75, grp:"DEF", rol:["atak_bek"], et:"Sol Bek"},
+    {id:"CB1",x:37, y:82, grp:"DEF", rol:["top_oynayan_stoper","stoper","cover_stoper"], et:"Stoper"},
+    {id:"CB2",x:63, y:82, grp:"DEF", rol:["stoper","cover_stoper","top_oynayan_stoper"], et:"Stoper"},
+    {id:"RB", x:86, y:75, grp:"DEF", rol:["atak_bek"], et:"Sağ Bek"},
+    {id:"DM", x:50, y:62, grp:"MID", rol:["derin_oyun_kurucu","on_libero_kirici"], et:"Derin Orta"},
+    {id:"CM1",x:30, y:48, grp:"MID", rol:["box_to_box","oyun_kurucu_10","on_libero_kirici"], et:"Orta Saha"},
+    {id:"CM2",x:70, y:48, grp:"MID", rol:["box_to_box","on_libero_kirici","oyun_kurucu_10"], et:"Orta Saha"},
+    {id:"LW", x:15, y:28, grp:["MID","FWD"], rol:["kanat_orta","ice_kat_eden_kanat"], et:"Sol Kanat"},
+    {id:"ST", x:50, y:14, grp:"FWD", rol:["golcu_poacher","hedef_adam","sahte_9_kurucu"], et:"Santrafor"},
+    {id:"RW", x:85, y:28, grp:["MID","FWD"], rol:["kanat_orta","ice_kat_eden_kanat"], et:"Sağ Kanat"},
+  ],
+};
+const grpUyar = (pg, grp) => Array.isArray(grp) ? grp.includes(pg) : pg === grp;
+function slotSkor(p, slot) {
+  if (!grpUyar(p.pos_group, slot.grp)) return -1e6;
+  let s = (p.rating100 || 50);
+  if (p.birincil_rol && slot.rol.includes(p.birincil_rol)) s += 15;
+  else if (p.ikincil_rol && slot.rol.includes(p.ikincil_rol)) s += 7;
+  else s -= 6;
+  return s;
+}
+function kadroKur(dizi) {
+  const havuz = (V.transfer_hedefleri || []).filter(yasUygun);
+  const kullanilan = new Set();
+  return dizi.map(slot => {
+    const adaylar = havuz
+      .filter(p => !kullanilan.has(p.player_id) && grpUyar(p.pos_group, slot.grp))
+      .map(p => ({ p, s: slotSkor(p, slot) }))
+      .sort((a,b) => b.s - a.s);
+    const secilen = adaylar[0] ? adaylar[0].p : null;
+    if (secilen) kullanilan.add(secilen.player_id);
+    return { slot, p: secilen, alt: adaylar.slice(1,3).map(a => a.p) };
+  });
+}
+let aktifDizilis = "4-2-3-1", aktifKadro = [];
+function cizSaha() {
+  aktifKadro = kadroKur(DIZILISLER[aktifDizilis]);
+  const saha = document.getElementById("saha");
+  saha.querySelectorAll(".slot").forEach(e => e.remove());
+  aktifKadro.forEach((dm, i) => {
+    const b = document.createElement("button");
+    b.className = "slot" + (dm.p ? "" : " bos");
+    b.style.left = dm.slot.x + "%"; b.style.top = dm.slot.y + "%";
+    b.dataset.i = i;
+    const ic = dm.p
+      ? `<div class="pic">${dm.p.foto ? `<img src="${dm.p.foto}" alt="">` : bas(dm.p.name)}</div>
+         <div class="isim">${esc((dm.p.name||"").split(" ").slice(-1)[0])}</div>
+         <div class="mvk">${dm.p.rating100!=null?Number(dm.p.rating100).toFixed(0):""}</div>`
+      : `<div class="pic">yok</div><div class="isim">${esc(dm.slot.et)}</div>`;
+    b.innerHTML = ic;
+    b.addEventListener("click", () => nedenGoster(i, b));
+    saha.appendChild(b);
+  });
+}
+function nedenGoster(i, btn) {
+  document.querySelectorAll("#saha .slot").forEach(x => x.classList.remove("sec"));
+  if (btn) btn.classList.add("sec");
+  const dm = aktifKadro[i], el = document.getElementById("neden");
+  if (!dm.p) {
+    el.innerHTML = `<div class="nh"><div class="avat">–</div><h3>${esc(dm.slot.et)}</h3></div>
+      <div class="nb"><div class="slotpos">${esc(dm.slot.et)}</div>
+      <p class="bosmsg">Bu mevki için gelebilir (≤30 yaş) havuzunda uygun oyuncu yok.</p></div>`;
+    return;
+  }
+  const p = dm.p, hepsi = (V.transfer_hedefleri||[]).filter(yasUygun)
+    .filter(x => grpUyar(x.pos_group, dm.slot.grp))
+    .sort((a,b)=>(b.rating100||0)-(a.rating100||0));
+  const sira = hepsi.findIndex(x => x.player_id === p.player_id) + 1;
+  const rolUyum = p.birincil_rol && dm.slot.rol.includes(p.birincil_rol)
+    ? `birincil rolü <b>${esc(rolAd(p.birincil_rol))}</b> — bu mevkiye birebir`
+    : (p.ikincil_rol && dm.slot.rol.includes(p.ikincil_rol)
+       ? `ikincil rolü <b>${esc(rolAd(p.ikincil_rol))}</b> mevkiye uyuyor`
+       : `mevki grubu (<b>${esc(p.pos_group)}</b>) uygun, rol tam örtüşmüyor`);
+  const nedenler = [`Rol uyumu: ${rolUyum}.`,
+    `Kalite: <b>${p.rating100!=null?Number(p.rating100).toFixed(1):"—"}</b>/100 — bu mevkideki gelebilir havuzunda <b>${sira}.</b> sırada.`];
+  if (p.delta != null && Math.abs(p.delta) > 0.005)
+    nedenler.push(`Form: ${p.delta>0?"yükselişte ▲ +":"düşüşte ▼ "}${Number(p.delta).toFixed(2)} (haftalık).`);
+  nedenler.push(`Uygunluk: <b>${p.ulasilabilirlik ?? "—"}/100</b> · piyasa değeri ${mvTxt(p.mv)}${p.yas!=null?` · ${Number(p.yas).toFixed(0)} yaş`:""}.`);
+  if (p.rapm90 != null && p.rapm90 > 0)
+    nedenler.push(`Sahadayken takım gol farkı +${Number(p.rapm90).toFixed(3)}/90 (RAPM, ham gösterge).`);
+  const alt = dm.alt.length ? `<div class="alt"><b>Alternatifler:</b> ${dm.alt.map(a=>esc(a.name)).join(", ")}</div>` : "";
+  el.innerHTML = `<div class="nh">${avat(p)}<h3>${esc(p.name)}</h3>
+      <span class="r100">${p.rating100!=null?Number(p.rating100).toFixed(1):"—"}</span></div>
+    <div class="nb"><div class="slotpos">${esc(dm.slot.et)} · ${aktifDizilis}</div>
+      <ul>${nedenler.map(n=>`<li>${n}</li>`).join("")}</ul>
+      <div style="margin-bottom:10px">${p.birincil_rol?`<span class="rol">${esc(rolAd(p.birincil_rol))}</span>`:""}${p.ikincil_rol?`<span class="rol">${esc(rolAd(p.ikincil_rol))}</span>`:""}</div>
+      ${attrBars(p.attributes, 5)}
+      <div style="margin-top:10px;font-size:12px"><a href="#" id="tam-profil" style="color:var(--gold-2)">Tam profili aç →</a></div>
+      ${alt}</div>`;
+  const tp = document.getElementById("tam-profil");
+  if (tp) tp.addEventListener("click", e => { e.preventDefault(); acModal(p); });
+}
+document.querySelectorAll("#formasyon .fchip").forEach(c => c.addEventListener("click", () => {
+  document.querySelectorAll("#formasyon .fchip").forEach(x => x.classList.toggle("on", x === c));
+  aktifDizilis = c.dataset.f; cizSaha();
+}));
+cizSaha();
+
+renderHedef();
+renderTop();
+</script>

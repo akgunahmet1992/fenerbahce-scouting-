@@ -2,10 +2,17 @@
 
 alpha=1000 | yari-orneklem stabilite r=0.383 (esik 0.5; altindaysa metrik HAM — kapiya girse de supheyle bak)
 
+Fit yontemi: KAYAN 2-SEZON havuzu (metrik esigi 600 dk).
+Havuz buyuklukleri:
+  2024: 404 segment (61 mac)
+  2025: 5572 segment (821 mac)
+  2026: 28586 segment (4211 mac)
+
 Stabilite taramasi:
-- alpha=100: yari-orneklem r=0.365 (n=206)
 - alpha=1000: yari-orneklem r=0.383 (n=206)
+- alpha=3000: yari-orneklem r=0.382 (n=206)
 - alpha=10000: yari-orneklem r=0.382 (n=206)
+- alpha=30000: yari-orneklem r=0.382 (n=206)
 
 TOP-30 (havuz, dk>=900 — goz kontrolu: bilinen yildizlar ustte mi?):
 - Harry Kane: +0.084 /90 (dk=3811)

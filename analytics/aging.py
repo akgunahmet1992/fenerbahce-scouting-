@@ -28,6 +28,10 @@ def run(engine, quick: bool = False) -> dict:
     m["delta"] = m["rating_dk_next"] - m["rating_dk"]
     if panel.yetersiz(len(m), 60 if quick else 800, "aging: ardisik sezon cifti"):
         return {"ok": True, "skipped": True, "not": "yetersiz cift"}
+    # yalnizca TAMAMLANMIS sezon ciftleri (devam eden 2026 yarim sezonu fit'i bozuyor)
+    m = m[m["season_end"] < int(ps["season_end"].max())]
+    if panel.yetersiz(len(m), 40 if quick else 400, "aging: tamamlanmis cift"):
+        return {"ok": True, "skipped": True, "not": "tamamlanmis cift az"}
     m["yas_i"] = m["yas"].round().astype(int)
 
     lines = ["# WP2.4 yas egrisi raporu (oyuncu-ici delta metodu)", ""]
@@ -48,17 +52,31 @@ def run(engine, quick: bool = False) -> dict:
         except Exception:  # noqa: BLE001
             continue
         zirve = -b / (2 * a) if a < 0 else float("nan")
-        zirveler[grup] = round(float(zirve), 1) if zirve == zirve else None
-        params[grup] = (float(a), float(b))
+        # zirve makul yas bandi [18,38] disindaysa fit GUVENILMEZ -> params yazma
+        # (yas_exp_delta o grup icin NaN kalir; bozuk feature kapiya girmez)
+        gecerli = (zirve == zirve) and (18.0 <= zirve <= 38.0)
+        zirveler[grup] = round(float(zirve), 1) if gecerli else None
+        if gecerli:
+            params[grup] = (float(a), float(b))
         lines.append(f"## {grup}: zirve yas ~ "
-                     f"{zirve:.1f}" if zirve == zirve else f"## {grup}: iceri bukey degil")
+                     f"{zirve:.1f}" if gecerli else f"## {grup}: gecersiz fit (zirve band disi/bukey degil)")
         lines.append("yas kovasi ort delta (n):")
         for yas_i, row in kova.iterrows():
             lines.append(f"  {yas_i}: {row['d']:+.3f} (n={int(row['n'])})")
         lines.append("")
     if not params:
+        # Hicbir grupta gecerli zirve yok. ESKI (bozuk) m_aging.csv ve raporu
+        # DISKTE BIRAKMA — yoksa validate_v2 bayat cop veriyi panele tasir.
+        bos = ps[["player_id", "season_end"]].copy()
+        bos["yas_exp_delta"] = np.nan
+        panel.save_metric("aging", bos)
+        lines.append("KARANTINA: hicbir mevki grubunda gecerli zirve (18-38 bandi) "
+                     "bulunamadi -> yas_exp_delta TAMAMEN NaN yazildi.")
+        lines.append("Sebep genellikle: devam eden yarim sezonlar / az ardisik cift.")
+        panel.write_report("aging_report.md", "\n".join(lines))
+        panel.s("  ! gecerli zirve yok -> yas_exp_delta NaN (karantina)")
         return {"ok": True, "skipped": True,
-                "not": "hicbir mevki grubunda yeterli kova yok (quick?)"}
+                "not": "gecerli yas egrisi yok — yas_exp_delta NaN (karantina)"}
 
     # oyuncu-bazli beklenen gelecek-sezon delta (egri turevi: 2a*yas + b)
     def exp_delta(row):

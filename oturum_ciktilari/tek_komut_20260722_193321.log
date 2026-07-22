@@ -1,0 +1,16 @@
+=== TEK KOMUT | mod: tam | ligler: [17, 8, 23, 35, 34, 238, 37, 52, 38, 325, 155, 18, 36, 39, 45, 215] | sezonlar geriye: [0, 1, 2] | limit: None ===
+
+==================================================================
+>>> S5  WP2.2 lig koprusu (ridge)
+==================================================================
+  alpha=1: val(2025) MSE=0.2955
+  alpha=10: val(2025) MSE=0.2906
+  alpha=100: val(2025) MSE=0.2956
+  alpha=1000: val(2025) MSE=0.3001
+  ClubElo Spearman rho = -0.565 (n=16) ? BEKLENEN (guclu ligde yuksek rating almak zor)
+  alpha=10, kopru oyuncusu=2113
+<<< S5 tamam (28 sn)
+
+=== BITTI (0.5 dk) ===
+Ciktilar: analytics/output/ + scouting/output/ + oturum_ciktilari/
+Sirada: kapi_karari.md + raporlarin Fable ile incelenmesi (BLUEPRINT ?H isaretleme).
